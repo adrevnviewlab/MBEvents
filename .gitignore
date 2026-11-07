@@ -67,3 +67,4 @@ artifacts/mb-events/public/media/_preview_check/
 *.local
 **/.data/
 **/backups/
+.env*
