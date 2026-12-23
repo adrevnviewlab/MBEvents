@@ -15,8 +15,8 @@ export function PartnersPage() {
         title="People we"
         accent="work with."
         subtitle="Need a photographer, a video team, or a place to hold it? Start with these."
-        photo="mirror-booth-couple"
-        photoAlt="Couple standing beside a mirror photo booth"
+        photo="mood-ballroom"
+        photoAlt="Couple dancing in a ballroom"
       />
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto max-w-7xl">
@@ -36,7 +36,7 @@ export function PartnersPage() {
                       type="button"
                       data-testid="button-partner-ask"
                       onClick={() => openBuilder({ source: 'service', serviceIds: ['photography-video'], note: `Asked about ${partner.name} (${partner.category})` })}
-                      className="min-h-11 text-xs font-extrabold uppercase tracking-[.12em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
+                      className="min-h-11 text-[15px] font-bold text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
                     >
                       Ask us
                     </button>

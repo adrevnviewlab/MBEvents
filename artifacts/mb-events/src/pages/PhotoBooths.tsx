@@ -16,7 +16,7 @@ export function PhotoBoothsPage() {
         accent="besides the cake."
         subtitle="Five booths and custom 3D rooms. Prints for the guest book, and photos sent straight to your guests’ phones."
         photo="mirror-booth-group"
-        photoAlt="Group of guests posing in front of a full-length mirror photo booth"
+        photoAlt="Wedding party striking poses for a mirror booth photo"
       >
         <Button onClick={() => openBuilder({ source: 'service', serviceIds: ['photo-experiences'] })} variant="red" testId="button-booths-build">
           Add a booth to my event
@@ -39,7 +39,7 @@ export function PhotoBoothsPage() {
                     type="button"
                     data-testid={`button-booth-${booth.id}`}
                     onClick={() => openBuilder({ source: 'service', serviceIds: ['photo-experiences'], note: booth.name })}
-                    className="mt-auto inline-flex min-h-11 items-center self-start text-xs font-extrabold uppercase tracking-[.12em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
+                    className="mt-auto inline-flex min-h-11 items-center self-start text-[15px] font-bold text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
                   >
                     Ask about this one
                   </button>

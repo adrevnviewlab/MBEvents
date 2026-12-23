@@ -21,8 +21,8 @@ export function AboutPage() {
         title="We love music. We love people."
         accent="We love entertaining."
         subtitle={brand.about}
-        photo="truss-setup"
-        photoAlt="MB Events DJ booth with the MB logo on a screen above it"
+        photo="dance-crowd"
+        photoAlt="Guests dancing with their hands up in a pink-lit ballroom"
       >
         <Button onClick={openDate} variant="red" testId="button-about-date">
           Check my date

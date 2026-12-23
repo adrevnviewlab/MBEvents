@@ -54,7 +54,7 @@ function Lightbox({ items, index, onMove, onClose }: { items: Item[]; index: num
               onClose();
               openBuilder({ note: `Photo: ${item.caption}`, selectedType: item.type });
             }}
-            className="min-h-11 text-xs font-extrabold uppercase tracking-[.12em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
+            className="min-h-11 text-[15px] font-bold text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
           >
             I want something like this
           </button>
@@ -80,9 +80,8 @@ export function GalleryPage() {
         title="Our rooms, our gear,"
         accent="our guests."
         subtitle="These photos are from MB Events jobs. Tap one to see it full size."
-        photo="cloud-dance"
-        photoAlt="Couple walking through low clouds inside a cone of laser light"
-        photoClass="object-[50%_38%]"
+        photo="party-crowd"
+        photoAlt="Big group of kids and teens waving on the dance floor at a bat mitzvah"
       >
         <Button onClick={openDate} variant="red" testId="button-gallery-date">
           Check my date

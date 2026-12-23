@@ -13,8 +13,8 @@ export function ServicesPage() {
         title="Everything the room needs,"
         accent="from one team."
         subtitle="Book one thing or all of it. The same crew sets it up, runs it, and packs it away."
-        photo="lounge-led-floor"
-        photoAlt="White lounge sofas next to a mirrored LED dance floor"
+        photo="chandelier-setup"
+        photoAlt="White light-up DJ booth and curved steps under a crystal chandelier"
       />
       <nav aria-label="Services on this page" className="px-5 pt-8 sm:px-8 lg:px-12">
         <ul className="no-scrollbar -mx-5 flex max-w-7xl gap-2 overflow-x-auto px-5 sm:mx-auto sm:flex-wrap sm:px-0">

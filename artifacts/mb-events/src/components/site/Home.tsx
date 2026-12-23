@@ -1,5 +1,4 @@
 import { ArrowRight, CalendarDays, Phone } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { R, brand, eventTypes, experiences, gallery, serviceCategories } from '@/lib/content';
 import type { PhotoName } from '@/lib/photos';
 import {
@@ -12,55 +11,29 @@ import {
   VideoTestimonials,
   sectionClass,
 } from '@/components/site/blocks';
+import { Film, FilmToggle } from '@/components/site/film';
 import { Reveal, RevealGroup, RevealItem, SpringCard } from '@/components/site/motion';
 import { useSiteFunnels } from '@/components/site/site-funnels';
 import { Button, LinkButton, TextLink } from '@/components/site/ui';
-
-/** Wide photo for computers, tall photo for phones. */
-const heroSlides = [
-  { wide: 'hero-crowd', tall: 'hero-cloud' },
-  { wide: 'hero-red', tall: 'hero-stage' },
-  { wide: 'hero-chandelier', tall: 'hero-screen' },
-];
-
-function HeroPhotos() {
-  // The first photo loads with the page. The others wait until it is ready.
-  const [rest, setRest] = useState(false);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setTimeout(() => setRest(true), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-  return (
-    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-      {heroSlides.slice(0, rest ? 3 : 1).map((slide, i) => (
-        <picture key={slide.wide} className={`absolute inset-0 ${i ? `hero-slide-${i + 1}` : ''}`}>
-          <source media="(max-aspect-ratio: 1/1)" srcSet={`${R}${slide.tall}.webp`} />
-          <img src={`${R}${slide.wide}.webp`} alt="" fetchPriority={i ? 'low' : 'high'} className="h-full w-full object-cover" />
-        </picture>
-      ))}
-      <div className="hero-veil absolute inset-0" />
-    </div>
-  );
-}
 
 function Hero() {
   const { openBuilder, openDate } = useSiteFunnels();
   return (
     <section className="relative min-h-[100svh] text-[var(--mb-ivory)]">
-      <HeroPhotos />
+      <Film name="reel" eager />
+      <div className="hero-veil absolute inset-0" aria-hidden />
       <div className="relative mx-auto flex min-h-[100svh] max-w-[86rem] items-end px-5 pb-28 pt-32 sm:px-8 sm:pb-28 lg:px-12 xl:pb-20">
-        <div className="max-w-3xl animate-rise">
+        <div className="hero-words max-w-3xl animate-rise">
           <p className="text-sm font-bold text-[var(--mb-ivory)] sm:text-base">Long Island DJ, lighting & event production</p>
           <h1 className="mt-4 font-display text-[clamp(3.6rem,9vw,7.5rem)] leading-[.88] tracking-[-.03em]">
             Your event
             <br />
-            <em className="text-[var(--mb-champagne)]">starts here.</em>
+            starts here.
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-8 text-[var(--mb-ivory)]">
             DJ, MC, lighting, LED dance floors, and photo booths for weddings, Sweet 16s, mitzvahs, and parties.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-7 flex flex-wrap gap-2.5 max-sm:[&>button]:flex-1 max-sm:[&>button]:whitespace-nowrap max-sm:[&>button]:px-3 sm:gap-3">
             <Button onClick={() => openBuilder()} variant="red" testId="button-hero-build">
               Build my event
             </Button>
@@ -84,6 +57,7 @@ function Hero() {
           </div>
         </div>
       </div>
+      <FilmToggle className="absolute right-5 top-24 z-10 sm:right-8 lg:bottom-24 lg:right-12 lg:top-auto xl:bottom-16" />
     </section>
   );
 }
@@ -109,7 +83,7 @@ function EventTypes() {
   return (
     <section id="events" className={sectionClass}>
       <div className="mx-auto max-w-7xl">
-        <SectionHeading eyebrow="What are you celebrating?" title="Find your kind of" accent="night." text="Pick your event to see how we set it up, with photos from our own jobs." />
+        <SectionHeading eyebrow="What are you celebrating?" title="Find your kind of" accent="night." text="Pick your event to see how we’d set it up." />
         <div className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           {eventTypes.map((type, i) => (
             <SpringCard
@@ -119,11 +93,15 @@ function EventTypes() {
               {...(type.value === 'Other' ? { onClick: () => openBuilder({ selectedType: type.value }) } : { href: type.href })}
               className={`overflow-hidden ${i === 0 ? 'col-span-2 row-span-2 min-h-[380px] lg:min-h-[560px]' : 'min-h-[210px] sm:min-h-[272px]'}`}
             >
-              <Photo
-                name={type.photo}
-                sizes={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
+              {type.film ? (
+                <Film name={type.film} card />
+              ) : (
+                <Photo
+                  name={type.photo}
+                  sizes={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 30vw, 70vw'}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/25 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                 <h3 className={`font-display leading-tight ${i === 0 ? 'text-4xl sm:text-5xl' : 'text-xl sm:text-2xl'}`}>{type.label}</h3>
@@ -170,7 +148,11 @@ function Experiences() {
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
           {experiences.map((exp) => (
             <SpringCard key={exp.id} className="min-h-[430px] overflow-hidden">
-              <Photo name={exp.photo} sizes="(min-width: 1024px) 33vw, 100vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              {exp.film ? (
+                <Film name={exp.film} card />
+              ) : (
+                <Photo name={exp.photo} sizes="(min-width: 1024px) 50vw, 160vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/45 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
                 <h3 className="font-display text-4xl">{exp.title}</h3>
@@ -179,7 +161,7 @@ function Experiences() {
                   type="button"
                   data-testid={`button-experience-${exp.id}`}
                   onClick={() => openBuilder({ source: 'experience', experienceId: exp.id })}
-                  className="relative z-30 mt-3 inline-flex min-h-11 items-center gap-2 text-xs font-extrabold uppercase tracking-[.12em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
+                  className="relative z-30 mt-3 inline-flex min-h-11 items-center gap-2 text-[15px] font-bold text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
                 >
                   Build this one <ArrowRight size={15} aria-hidden />
                 </button>
@@ -193,12 +175,12 @@ function Experiences() {
 }
 
 const previewPhotos: { name: PhotoName; wide?: boolean }[] = [
-  { name: 'dance-crowd', wide: true },
+  { name: 'party-crowd', wide: true },
   { name: 'led-robot' },
-  { name: 'love-letters' },
-  { name: 'led-floor-tent' },
-  { name: 'father-daughter' },
-  { name: 'chandelier-setup', wide: true },
+  { name: 'cloud-dance' },
+  { name: 'hora-lift' },
+  { name: 'booth-group' },
+  { name: 'dance-crowd', wide: true },
 ];
 
 function GalleryPreview() {
@@ -286,7 +268,7 @@ function HowItWorks() {
             <h3 className="font-display text-3xl">Already booked with us?</h3>
             <p className="mt-2 max-w-xl text-base leading-7 text-[var(--mb-muted)]">Your timeline, checklist, music, and messages are in your client planner.</p>
           </div>
-          <a href="/planner" data-testid="link-home-planner" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full border border-[var(--mb-glass-border)] px-6 text-[11px] font-extrabold uppercase tracking-[.16em] hover:border-[var(--mb-champagne)] hover:text-[var(--mb-champagne)]">
+          <a href="/planner" data-testid="link-home-planner" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full border border-[var(--mb-glass-border)] px-6 text-[15px] font-bold hover:border-[var(--mb-champagne)] hover:text-[var(--mb-champagne)]">
             Open my planner <ArrowRight size={15} aria-hidden />
           </a>
         </div>

@@ -43,7 +43,7 @@ function ProgressRail({
           return (
             <span
               key={label}
-              className={`min-w-0 flex-1 truncate text-center font-mono text-[11px] uppercase tracking-[.12em] sm:text-[11px] sm:tracking-[.16em] ${
+              className={`min-w-0 flex-1 truncate text-center text-xs font-bold sm:text-sm ${
                 active ? 'text-[var(--mb-ivory)]' : done ? 'text-[var(--mb-champagne)]' : 'text-[var(--mb-muted)]'
               }`}
             >
@@ -183,7 +183,7 @@ export function CheckMyDateModal({
         <div className="sticky top-0 z-10 border-b border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/40 backdrop-blur-xl">
           <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
             <div className="min-w-0">
-              <p className="font-mono text-[11px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">
+              <p className="text-sm font-bold text-[var(--mb-champagne)]">
                 Check my date
                 {phase === 'form' ? (current === 'contact' ? ' · Almost done' : ` · ${step + 1} of ${DATE_STEPS.length}`) : ''}
               </p>
@@ -210,7 +210,7 @@ export function CheckMyDateModal({
             <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--mb-champagne)] text-[var(--mb-ink)]">
               <CircleCheck size={38} />
             </div>
-            <p className="font-mono text-[11px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">Request received</p>
+            <p className="text-sm font-bold text-[var(--mb-champagne)]">Request received</p>
             <h3 className="mt-3 max-w-md font-display text-4xl leading-[1.02] text-[var(--mb-ivory)]">
               {availability?.status === 'reserved' ? 'We’ll follow up about other dates.' : 'We’ll follow up shortly.'}
             </h3>
@@ -304,7 +304,7 @@ export function CheckMyDateModal({
                           if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
                           autoAdvanceRef.current = setTimeout(() => setStep(2), 320);
                         }}
-                        className={`min-h-[64px] border px-3 py-4 text-left text-[11px] font-extrabold uppercase leading-snug tracking-[.08em] transition-all active:scale-[0.98] ${
+                        className={`min-h-[64px] border px-3 py-4 text-left text-[15px] font-bold leading-snug transition-all active:scale-[0.98] ${
                           selected
                             ? 'border-[var(--mb-champagne)] bg-[var(--mb-champagne)] text-[var(--mb-ink)]'
                             : 'border-[var(--mb-line-strong)] text-[var(--mb-ivory)] hover:border-[var(--mb-champagne)]'
@@ -349,7 +349,7 @@ export function CheckMyDateModal({
                     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
                     setStep((s) => s - 1);
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-bold text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
                 >
                   <ArrowLeft size={14} /> Back
                 </button>
@@ -406,7 +406,7 @@ export function FindVenueModal({
         <div className="sticky top-0 z-10 border-b border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/40 px-5 py-4 backdrop-blur-xl sm:px-7">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">Find a venue</p>
+              <p className="text-sm font-bold text-[var(--mb-champagne)]">Find a venue</p>
               <h2 className="font-display text-3xl text-[var(--mb-ivory)]">Tell us about your room</h2>
             </div>
             <button data-testid="button-close-venue" onClick={onClose} className="rounded-full p-2 text-[var(--mb-ivory)] hover:bg-[var(--mb-elevated)]" aria-label="Close">
@@ -450,10 +450,10 @@ export function FindVenueModal({
                 <div className="h-28 w-28 shrink-0 bg-[var(--mb-elevated)] sm:h-32 sm:w-40" />
               )}
               <div className="flex flex-1 flex-col justify-center py-3 pr-4">
-                <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{v.area || 'Long Island'}</p>
+                <p className="text-sm font-bold text-[var(--mb-champagne)]">{v.area || 'Long Island'}</p>
                 <h3 className="mt-1 font-display text-2xl text-[var(--mb-ivory)]">{v.name}</h3>
                 <p className="mt-1 text-xs text-[var(--mb-muted)]">{v.capacity ? `${v.capacity} guests` : v.description || 'Request details'}</p>
-                <span className="mt-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--mb-champagne)] opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="mt-2 text-[15px] font-bold text-[var(--mb-champagne)] opacity-0 transition-opacity group-hover:opacity-100">
                   Request info →
                 </span>
               </div>

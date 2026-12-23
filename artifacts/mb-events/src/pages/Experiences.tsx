@@ -13,8 +13,7 @@ export function ExperiencesPage() {
         title="Pick the feeling."
         accent="We’ll build the night."
         subtitle="Three starting points. Choose the closest one and change anything you like."
-        photo="led-robot"
-        photoAlt="Guest dancing with a tall robot covered in green LED lights"
+        film="band"
       />
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto max-w-7xl space-y-16 lg:space-y-24">

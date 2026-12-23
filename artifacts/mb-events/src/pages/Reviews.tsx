@@ -11,8 +11,7 @@ export function ReviewsPage() {
         title="What they said"
         accent="after the last song."
         subtitle="Two couples on video, and notes from families we’ve worked with. Their words, not ours."
-        photo="dance-crowd"
-        photoAlt="Guests dancing with their hands up in a pink-lit ballroom"
+        film="rob-krista"
       />
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto max-w-7xl">

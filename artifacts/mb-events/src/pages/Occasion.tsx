@@ -21,7 +21,7 @@ export function OccasionPage({
   const [hero, second, third] = copy.photos;
   return (
     <>
-      <PageHero eyebrow={copy.eyebrow} title={copy.title} accent={copy.accent} subtitle={copy.lead} photo={hero}>
+      <PageHero eyebrow={copy.eyebrow} title={copy.title} accent={copy.accent} subtitle={copy.lead} film={copy.film} photo={hero}>
         <Button onClick={() => openBuilder({ selectedType: eventType })} variant="red" testId={`button-${testId}-build`}>
           Build my event
         </Button>
@@ -59,8 +59,8 @@ export function OccasionPage({
             </div>
           </div>
           <Reveal className="grid gap-4">
-            <Photo name={second} sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[3/2] w-full rounded-2xl object-cover" />
-            <Photo name={third} sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[3/2] w-full rounded-2xl object-cover" />
+            <Photo name={second} sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[3/2] w-full rounded-2xl object-cover object-[50%_32%]" />
+            <Photo name={third} sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[3/2] w-full rounded-2xl object-cover object-[50%_32%]" />
           </Reveal>
         </div>
       </section>

@@ -4,7 +4,7 @@ import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 
 export function Label({ children }: { children: ReactNode }) {
-  return <span className="text-[11px] font-extrabold uppercase tracking-[.12em] text-[var(--mb-muted)]">{children}</span>;
+  return <span className="text-[15px] font-bold text-[var(--mb-muted)]">{children}</span>;
 }
 
 export function Field({
@@ -136,7 +136,7 @@ export function Button({
       whileHover={disabled ? undefined : { y: -2, scale: 1.03 }}
       whileTap={disabled ? undefined : { scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 420, damping: 17, mass: 0.8 }}
-      className={`group inline-flex items-center justify-center gap-3 rounded-full px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.16em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mb-ink)] disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`group inline-flex items-center justify-center gap-3 rounded-full px-6 py-3.5 text-[15px] font-bold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mb-ink)] disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
     >
       {children}
       {showArrow && <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />}
@@ -152,17 +152,8 @@ export function SectionEyebrow({ children, tone = 'gold' }: { children: ReactNod
       : resolved === 'ink'
         ? 'text-[var(--mb-ink)]/65'
         : 'text-[var(--mb-crimson)]';
-  const rule =
-    resolved === 'gold'
-      ? 'bg-[var(--mb-champagne)]'
-      : resolved === 'ink'
-        ? 'bg-[var(--mb-ink)]/45'
-        : 'bg-[var(--mb-crimson)]';
   return (
-    <p className={`flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.18em] ${color}`}>
-      <span className={`h-px w-8 ${rule}`} aria-hidden />
-      {children}
-    </p>
+    <p className={`text-base font-bold ${color}`}>{children}</p>
   );
 }
 
@@ -190,7 +181,7 @@ export function LinkButton({
     <Link
       href={href}
       data-testid={testId}
-      className={`group inline-flex items-center justify-center gap-3 rounded-full px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.16em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mb-champagne)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mb-ink)] ${linkButtonVariants[variant]} ${className}`}
+      className={`group inline-flex items-center justify-center gap-3 rounded-full px-6 py-3.5 text-[15px] font-bold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mb-champagne)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mb-ink)] ${linkButtonVariants[variant]} ${className}`}
     >
       {children}
       <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" aria-hidden />
@@ -200,7 +191,7 @@ export function LinkButton({
 
 /** Small gold text link. Opens other sites in a new tab. */
 export function TextLink({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
-  const style = `group inline-flex min-h-11 items-center gap-2 text-xs font-extrabold uppercase tracking-[.12em] text-[var(--mb-champagne)] transition-colors hover:text-[var(--mb-ivory)] ${className}`;
+  const style = `group inline-flex min-h-11 items-center gap-2 text-[15px] font-bold text-[var(--mb-champagne)] transition-colors hover:text-[var(--mb-ivory)] ${className}`;
   if (/^https?:/.test(href)) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={style}>

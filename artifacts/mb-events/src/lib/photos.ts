@@ -1,10 +1,13 @@
-// Real MB Events photos. Sizes let the browser hold the space before a photo loads.
+// Names that start with "mood-" are atmosphere pictures from public/media/mood. They are not MB Events jobs,
+// so never put them in the gallery or caption them as MB's work. Everything else is a real MB Events photo.
+// Sizes let the browser hold the space before a photo loads.
 export const photoSizes = {
   'ballroom-blue': [1600, 900],
   'ballroom-red': [1600, 900],
   'blue-setup': [1080, 725],
   'booth-360': [1600, 1355],
   'booth-album': [1600, 1200],
+  'booth-group': [1600, 1200],
   'chandelier-setup': [1600, 816],
   'cloud-dance': [900, 1600],
   'dance-crowd': [1600, 701],
@@ -26,11 +29,20 @@ export const photoSizes = {
   'mirror-booth-couple': [1600, 1200],
   'mirror-booth-group': [1600, 1200],
   'mirror-booth': [1200, 1600],
+  'mood-ballroom': [1600, 972],
+  'mood-concert': [1600, 1067],
+  'mood-hall': [1600, 1067],
+  'mood-masks': [1600, 1067],
+  'mood-mixer': [1600, 1067],
+  'mood-sparkler': [1600, 900],
+  'mood-toast': [1600, 1068],
   'name-screen': [1200, 1600],
   'open-air-booth': [1600, 1200],
   'package-basic': [716, 368],
   'package-gold': [604, 290],
   'package-silver': [612, 300],
+  'party-crowd': [1600, 946],
+  'quince-cake': [1600, 1058],
   'ring-booth': [1037, 1090],
   'room-3d-graffiti': [950, 844],
   'room-3d-neon': [1259, 1500],
@@ -41,6 +53,7 @@ export const photoSizes = {
   'stage-pink': [621, 492],
   'stage-purple': [620, 503],
   'stage-white': [615, 466],
+  'sweet-16-girl': [1600, 1084],
   'sweet-16-stage': [1079, 1225],
   'truss-setup': [1000, 750],
 } as const;

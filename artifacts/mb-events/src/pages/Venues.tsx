@@ -26,8 +26,8 @@ export function VenuesPage() {
         title="Have a room?"
         accent="Need a room?"
         subtitle="We set up in ballrooms, restaurants, tents, and backyards. If you’re still looking, tell us your date and guest count and we’ll help."
-        photo="chandelier-setup"
-        photoAlt="White light-up DJ booth and curved steps under a crystal chandelier"
+        photo="mood-hall"
+        photoAlt="Banquet hall lit in purple"
       >
         <Button onClick={needVenue} variant="red" testId="button-venues-page-finder">
           Help me find a venue

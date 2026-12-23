@@ -2,11 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Menu, Phone, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { A, brand, photoUrlSmall } from '@/lib/content';
+import { A, brand } from '@/lib/content';
 import { BuildMyEventWizard, CheckMyDateModal, FindVenueModal } from '@/components/site/funnels';
 import { AwardsStrip, Photo } from '@/components/site/blocks';
 import { FunnelsContext, type BuilderOptions, type SiteFunnels } from '@/components/site/site-funnels';
-import { SectionEyebrow } from '@/components/site/ui';
+import { Film, FilmToggle, type FilmName } from '@/components/site/film';
 import { captureLeadAttribution } from '@/lib/leads';
 import type { PhotoName } from '@/lib/photos';
 
@@ -105,7 +105,7 @@ export function SiteHeader({ onDate }: { onDate: () => void }) {
               {l.label}
             </Link>
           ))}
-          <a href={`tel:${brand.phoneTel}`} data-testid="link-header-phone" className="whitespace-nowrap text-[13px] font-bold text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]">
+          <a href={`tel:${brand.phoneTel}`} data-testid="link-header-phone" className="whitespace-nowrap text-[13px] font-bold text-[var(--mb-ivory)] hover:text-[var(--mb-champagne)]">
             {brand.phone}
           </a>
           <motion.button
@@ -141,11 +141,11 @@ export function SiteHeader({ onDate }: { onDate: () => void }) {
               {navLinks.map((l) => mobileLink(l, 'block border-b border-[var(--mb-line)] py-3.5 font-display text-2xl'))}
               <div className="mt-6 grid grid-cols-2 gap-x-6">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">Events</p>
+                  <p className="text-sm font-bold text-[var(--mb-champagne)]">Events</p>
                   <div className="mt-1">{eventLinks.map((l) => mobileLink(l, 'flex min-h-11 items-center text-[15px]'))}</div>
                 </div>
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">More</p>
+                  <p className="text-sm font-bold text-[var(--mb-champagne)]">More</p>
                   <div className="mt-1">
                     {moreLinks.map((l) => mobileLink(l, 'flex min-h-11 items-center text-[15px]'))}
                     <a href="/planner" className="flex min-h-11 items-center text-[15px]">Client planner</a>
@@ -163,7 +163,7 @@ export function SiteHeader({ onDate }: { onDate: () => void }) {
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{title}</p>
+      <p className="text-sm font-bold text-[var(--mb-champagne)]">{title}</p>
       <div className="mt-3 flex flex-col">{children}</div>
     </div>
   );
@@ -220,12 +220,13 @@ export function SiteFooter() {
   );
 }
 
-/** Top of every inside page: words on the left, a real photo on the right. */
+/** Top of every inside page: a full-width clip or photo with the words over it. */
 export function PageHero({
   eyebrow,
   title,
   accent,
   subtitle,
+  film,
   photo,
   photoAlt = '',
   photoClass = 'object-center',
@@ -235,44 +236,37 @@ export function PageHero({
   title: string;
   accent?: string;
   subtitle?: string;
+  film?: FilmName;
   photo?: PhotoName;
   photoAlt?: string;
   photoClass?: string;
   children?: ReactNode;
 }) {
+  const hasPicture = Boolean(film || photo);
   return (
-    <section className="relative overflow-hidden px-5 pb-16 pt-28 text-[var(--mb-ivory)] sm:px-8 sm:pt-36 lg:px-12 lg:pb-24">
-      {photo && (
-        <div className="absolute inset-0" aria-hidden>
-          <img src={photoUrlSmall(photo)} alt="" className="h-full w-full scale-125 object-cover opacity-35 blur-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[var(--mb-ink)]/50 via-[var(--mb-ink)]/60 to-[var(--mb-ink)]" />
-        </div>
+    <section
+      className={`relative flex items-end overflow-hidden px-5 pt-32 text-[var(--mb-ivory)] sm:px-8 lg:px-12 ${
+        hasPicture ? 'min-h-[88svh] pb-14 lg:min-h-[80svh] lg:pb-20' : 'pb-10 sm:pt-36'
+      }`}
+    >
+      {film ? (
+        <Film name={film} eager className={photoClass} />
+      ) : (
+        photo && <Photo name={photo} alt={photoAlt} eager sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" className={`hero-photo absolute inset-0 h-full w-full object-cover ${photoClass}`} />
       )}
-      <div className={`relative mx-auto grid max-w-7xl items-center gap-10 ${photo ? 'lg:grid-cols-[1.05fr_1fr] lg:gap-16' : ''}`}>
-        <div>
-          <SectionEyebrow>{eyebrow}</SectionEyebrow>
-          <h1 className="mt-5 text-balance font-display text-5xl leading-[.98] sm:text-6xl xl:text-7xl">
-            {title}
-            {accent && (
-              <>
-                {' '}
-                <em className="block text-[var(--mb-champagne)]">{accent}</em>
-              </>
-            )}
-          </h1>
-          {subtitle && <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--mb-ivory-soft)]">{subtitle}</p>}
-          {children && <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>}
-        </div>
-        {photo && (
-          <Photo
-            name={photo}
-            alt={photoAlt}
-            eager
-            sizes="(min-width: 1024px) 46vw, 92vw"
-            className={`aspect-[4/3] w-full rounded-2xl border border-white/12 object-cover shadow-[0_40px_80px_-30px_rgba(0,0,0,.8)] ${photoClass}`}
-          />
+      {hasPicture && <div className="hero-veil absolute inset-0" aria-hidden />}
+      <div className="hero-words relative mx-auto w-full max-w-7xl">
+        <p className="text-base font-bold">{eyebrow}</p>
+        <h1 className="mt-4 max-w-4xl text-balance font-display text-[2.9rem] leading-[.98] sm:text-6xl xl:text-[5.25rem]">
+          {title}
+          {accent && <> <span className="block">{accent}</span></>}
+        </h1>
+        {subtitle && <p className="mt-5 max-w-xl text-lg leading-8">{subtitle}</p>}
+        {children && (
+          <div className="mt-7 flex flex-wrap gap-2.5 max-sm:[&>*]:flex-1 max-sm:[&>*]:whitespace-nowrap max-sm:[&>*]:px-3 sm:gap-3">{children}</div>
         )}
       </div>
+      {film && <FilmToggle className="absolute right-5 top-24 z-10 sm:right-8 lg:bottom-20 lg:right-12 lg:top-auto" />}
     </section>
   );
 }

@@ -384,13 +384,13 @@ function NightPreview({ form, sent }: { form: Draft; sent: boolean }) {
         </div>
       )}
       {hasDancers && (
-        <p className="pointer-events-none absolute right-5 top-5 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">
+        <p className="pointer-events-none absolute right-5 top-5 text-sm font-bold text-[var(--mb-champagne)]">
           Motivators on the floor
         </p>
       )}
       <CrowdFloor density={density} />
       <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/90 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-7">
-        <p className="font-mono text-[11px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">{sent ? 'You’re on our list' : story.kicker}</p>
+        <p className="text-sm font-bold text-[var(--mb-champagne)]">{sent ? 'You’re on our list' : story.kicker}</p>
         <p className="mt-2 font-display text-3xl leading-[.95] text-[var(--mb-ivory)] sm:text-4xl lg:text-5xl">{story.title}</p>
         <p className="mt-2 max-w-sm text-xs leading-5 text-white/70 sm:text-sm sm:leading-6">{story.line}</p>
         {chips.length > 0 && (
@@ -398,7 +398,7 @@ function NightPreview({ form, sent }: { form: Draft; sent: boolean }) {
             {chips.map((chip) => (
               <li
                 key={chip.id}
-                className="border border-[var(--mb-champagne)]/40 bg-[var(--mb-ink)]/55 px-2 py-1 font-mono text-[11px] uppercase tracking-[.14em] text-[var(--mb-champagne)] backdrop-blur-sm"
+                className="border border-[var(--mb-champagne)]/40 bg-[var(--mb-ink)]/55 px-2 py-1 text-sm font-bold text-[var(--mb-champagne)] backdrop-blur-sm"
               >
                 {chip.label}
               </li>
@@ -674,7 +674,7 @@ export function BuildMyEventWizard({
           <div className="sticky top-0 z-10 border-b border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/35 backdrop-blur-xl">
             <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-7">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">
+                <p className="text-sm font-bold text-[var(--mb-champagne)]">
                   Build my event · {stepIndex + 1} of {STEPS.length}
                 </p>
                 <h2 className="mt-1 font-display text-[1.85rem] leading-none text-[var(--mb-ivory)] sm:text-4xl">
@@ -708,7 +708,7 @@ export function BuildMyEventWizard({
                   >
                     <span className={`h-1 w-full ${i <= stepIndex ? 'bg-[var(--mb-champagne)]' : 'bg-[var(--mb-elevated)]'}`} />
                     <span
-                      className={`hidden truncate font-mono text-[11px] uppercase tracking-[.14em] sm:block ${
+                      className={`hidden truncate text-sm font-bold sm:block ${
                         i === stepIndex ? 'text-[var(--mb-ivory)]' : i < stepIndex ? 'text-[var(--mb-champagne)]' : 'text-[var(--mb-muted)]'
                       }`}
                     >
@@ -734,7 +734,7 @@ export function BuildMyEventWizard({
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a
                   href="tel:18556276863"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--mb-champagne)] px-6 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-ink)]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--mb-champagne)] px-6 text-[15px] font-bold text-[var(--mb-ink)]"
                 >
                   Call now
                 </a>
@@ -804,7 +804,7 @@ export function BuildMyEventWizard({
                     {step === 'place' && (
                       <div className="space-y-6">
                         <div>
-                          <p className="mb-3 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">When</p>
+                          <p className="mb-3 text-sm font-bold text-[var(--mb-champagne)]">When</p>
                           <div className="surface-group grid gap-2">
                             {whenOptions.map((opt) => {
                               const selected = form.whenMode === opt.id;
@@ -847,7 +847,7 @@ export function BuildMyEventWizard({
                           )}
                         </div>
                         <div>
-                          <p className="mb-3 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">Where</p>
+                          <p className="mb-3 text-sm font-bold text-[var(--mb-champagne)]">Where</p>
                           <div className="surface-group grid gap-2">
                             {whereOptions.map((opt) => {
                               const selected = form.whereMode === opt.id;
@@ -979,7 +979,7 @@ export function BuildMyEventWizard({
                         </div>
                         <Field label="Email (optional)" type="email" value={form.email} onChange={(email) => patch({ email })} testId="input-email" />
                         <div>
-                          <p className="mb-3 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">Best way to reach you</p>
+                          <p className="mb-3 text-sm font-bold text-[var(--mb-champagne)]">Best way to reach you</p>
                           <div className="surface-group surface-group-buttons grid gap-2 sm:grid-cols-3">
                             {reachOptions.map((opt) => {
                               const selected = form.reach.includes(opt.id);
@@ -1031,7 +1031,7 @@ export function BuildMyEventWizard({
                     type="button"
                     data-testid="button-builder-back"
                     onClick={back}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-bold text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
                   >
                     <ArrowLeft size={14} /> Back
                   </button>

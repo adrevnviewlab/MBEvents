@@ -1,4 +1,5 @@
 import type { PhotoName } from '@/lib/photos';
+import type { FilmName } from '@/components/site/film';
 
 export type EventTypeValue =
   | 'Wedding'
@@ -25,8 +26,9 @@ export const A = `${import.meta.env.BASE_URL}assets/`;
 /** Folder of real MB Events photos and clips. */
 export const R = `${import.meta.env.BASE_URL}media/real/`;
 
-export const photoUrl = (name: PhotoName) => `${R}${name}.webp`;
-export const photoUrlSmall = (name: PhotoName) => `${R}${name}-800.webp`;
+const photoFolder = (name: PhotoName) => (name.startsWith('mood-') ? `${import.meta.env.BASE_URL}media/mood/` : R);
+export const photoUrl = (name: PhotoName) => `${photoFolder(name)}${name}.webp`;
+export const photoUrlSmall = (name: PhotoName) => `${photoFolder(name)}${name}-800.webp`;
 
 /** The address this build is published at. Set in vite.config.ts. */
 export const SITE_URL: string = __SITE_URL__;
@@ -76,18 +78,19 @@ export const eventTypes: {
   label: string;
   value: EventTypeValue;
   photo: PhotoName;
+  film?: FilmName;
   blurb: string;
   href: string;
 }[] = [
-  { label: 'Wedding', value: 'Wedding', photo: 'cloud-dance', blurb: 'From the ceremony prelude to the last dance.', href: '/weddings' },
-  { label: 'Sweet 16', value: 'Sweet 16', photo: 'sweet-16-stage', blurb: 'Club lighting, an MC, and a stage with their name on it.', href: '/sweet-16' },
-  { label: 'Quinceañera', value: 'Quinceañera', photo: 'stage-pink', blurb: 'Bilingual DJs and MCs who know the traditions.', href: '/quinceanera' },
-  { label: 'Bar / Bat Mitzvah', value: 'Bar / Bat Mitzvah', photo: 'hora-lift', blurb: 'Planned with taste and dignity, then a full dance floor.', href: '/mitzvah' },
-  { label: 'Birthday Party', value: 'Birthday Party', photo: 'led-floor-tent', blurb: 'Backyard, tent, or ballroom. We bring the floor.', href: '/birthday' },
-  { label: 'Corporate Event', value: 'Corporate Event', photo: 'screens-setup', blurb: 'Holiday parties, awards nights, casino nights, game shows.', href: '/corporate' },
-  { label: 'School / Graduation Event', value: 'School / Graduation Event', photo: 'stage-green', blurb: 'Dances, graduation nights, field days, and fundraisers.', href: '/school' },
-  { label: 'Private Party', value: 'Private Party', photo: 'lounge-led', blurb: 'Anniversaries, reunions, pool parties, and block parties.', href: '/private-party' },
-  { label: 'Other', value: 'Other', photo: 'ballroom-red', blurb: 'Something else in mind? Tell us and we’ll plan around it.', href: '/contact' },
+  { label: 'Wedding', value: 'Wedding', photo: 'cloud-dance', film: 'wedding', blurb: 'From the ceremony prelude to the last dance.', href: '/weddings' },
+  { label: 'Sweet 16', value: 'Sweet 16', photo: 'sweet-16-girl', blurb: 'Club lighting, an MC, and a stage with their name on it.', href: '/sweet-16' },
+  { label: 'Quinceañera', value: 'Quinceañera', photo: 'quince-cake', blurb: 'Bilingual DJs and MCs who know the traditions.', href: '/quinceanera' },
+  { label: 'Bar / Bat Mitzvah', value: 'Bar / Bat Mitzvah', photo: 'party-crowd', blurb: 'Planned with taste and dignity, then a full dance floor.', href: '/mitzvah' },
+  { label: 'Birthday Party', value: 'Birthday Party', photo: 'mood-sparkler', blurb: 'Backyard, tent, or ballroom. We bring the floor.', href: '/birthday' },
+  { label: 'Corporate Event', value: 'Corporate Event', photo: 'mood-toast', blurb: 'Holiday parties, awards nights, casino nights, game shows.', href: '/corporate' },
+  { label: 'School / Graduation Event', value: 'School / Graduation Event', photo: 'mood-concert', blurb: 'Dances, graduation nights, field days, and fundraisers.', href: '/school' },
+  { label: 'Private Party', value: 'Private Party', photo: 'mood-masks', blurb: 'Anniversaries, reunions, pool parties, and block parties.', href: '/private-party' },
+  { label: 'Other', value: 'Other', photo: 'ballroom-red', film: 'band', blurb: 'Something else in mind? Tell us and we’ll plan around it.', href: '/contact' },
 ];
 
 export const experiences: {
@@ -95,6 +98,7 @@ export const experiences: {
   title: string;
   tagline: string;
   photo: PhotoName;
+  film?: FilmName;
   detail: string;
   includes: string[];
 }[] = [
@@ -103,6 +107,7 @@ export const experiences: {
     title: 'Nightclub Energy',
     tagline: 'Lasers, LED robots, and a floor that lights up.',
     photo: 'led-robot',
+    film: 'nightclub',
     detail:
       'Club-style intelligent lighting and lasers, a DJ and MC driving the room, and dancers to pull people in. A strong fit for Sweet 16s, mitzvahs, and couples who want a packed floor.',
     includes: ['Intelligent lighting & lasers', 'DJ + MC', 'Dancers / party motivators', 'LED dance floor'],
@@ -111,7 +116,7 @@ export const experiences: {
     id: 'luxury',
     title: 'Modern Luxury',
     tagline: 'Soft color, white lounge, every cue on time.',
-    photo: 'lounge-blue',
+    photo: 'mood-hall',
     detail:
       'Uplighting in the color you choose, white lounge furniture with glowing tables, and a host who keeps the night moving without taking it over.',
     includes: ['Uplighting in your color', 'White lounge & LED tables', 'Ceremony & reception music', 'Photo montage on screen'],
@@ -140,7 +145,7 @@ export const serviceCategories: {
     id: 'entertainment',
     title: 'DJ & MC',
     tagline: 'A host and a DJ who read the room.',
-    photo: 'truss-setup',
+    photo: 'mood-mixer',
     items: ['DJ', 'MC', 'Bilingual DJs & MCs', 'Sound systems', 'Ceremony music', 'Live musicians', 'Live percussionist'],
     detail:
       'We play the music you want to hear and make the announcements you choose. Send us your must-plays and a do-not-play list, and take requests from guests. We bring backup equipment to every event.',
@@ -168,7 +173,7 @@ export const serviceCategories: {
     id: 'lounge-bars',
     title: 'Lounge & LED bars',
     tagline: 'White sofas, glowing tables, a bar that changes color.',
-    photo: 'lounge-room',
+    photo: 'lounge-led-floor',
     items: ['White lounge sets', 'LED cocktail tables', 'LED bar', 'Ottomans & benches'],
     detail:
       'Give guests a place to sit that still looks like part of the party. White lounge furniture, glowing high-tops, and a light-up bar matched to your colors.',
@@ -177,7 +182,7 @@ export const serviceCategories: {
     id: 'photo-experiences',
     title: 'Photo booths & 3D rooms',
     tagline: 'Mirror, open air, LED, ring, and 360 booths.',
-    photo: 'mirror-booth-group',
+    photo: 'booth-group',
     items: ['Mirror booth', 'Open-air booth', 'LED booth', 'Ring booth', '360 booth', '3D rooms'],
     detail:
       'Prints for the guest book, GIFs and video, green screen, and photos sent straight to your guests’ phones. Or a custom 3D room built around your theme.',
@@ -196,7 +201,7 @@ export const serviceCategories: {
     id: 'specialty',
     title: 'Extras',
     tagline: 'Karaoke, casino tables, game shows, dancers.',
-    photo: 'love-letters',
+    photo: 'led-robot',
     items: ['Dancers', 'LED robots', 'Karaoke', 'Casino nights', 'Game shows', 'Theme parties', 'Gaming systems', 'Popcorn & cotton candy', 'Inflatables', 'Party giveaways'],
     detail:
       'Casino tables with dealers, TV-style game shows with real buzzers, karaoke, themed nights, popcorn and cotton candy machines, inflatables, and personalized giveaways.',
@@ -205,7 +210,7 @@ export const serviceCategories: {
     id: 'event-planning',
     title: 'Planning help',
     tagline: 'One plan for the timeline, music, and cues.',
-    photo: 'stage-gold',
+    photo: 'mood-ballroom',
     items: ['Meeting before the day', 'Online planner', 'Wedding coordination', 'Works with your planner'],
     detail:
       'We meet with you before the date to go through the day in detail. Your songs and timeline live in an online planner. Already have a planner? We work with them.',
@@ -271,35 +276,33 @@ export const galleryGroups: GalleryGroup[] = ['On the floor', 'Setups', 'LED flo
 
 export const gallery: { photo: PhotoName; group: GalleryGroup; caption: string; alt: string; type?: EventTypeValue }[] = [
   { photo: 'dance-crowd', group: 'On the floor', caption: 'Hands up, full floor', alt: 'Guests dancing with their hands up in a pink-lit ballroom with two big screens' },
+  { photo: 'party-crowd', group: 'On the floor', caption: 'Everybody in', alt: 'Big group of kids and teens waving on the dance floor at a bat mitzvah', type: 'Bar / Bat Mitzvah' },
   { photo: 'cloud-dance', group: 'On the floor', caption: 'Dancing on the clouds', alt: 'Couple walking through low clouds inside a cone of laser light', type: 'Wedding' },
   { photo: 'hora-lift', group: 'On the floor', caption: 'Up for the hora', alt: 'Man lifted on a chair above a clapping crowd', type: 'Bar / Bat Mitzvah' },
   { photo: 'chandelier-setup', group: 'Setups', caption: 'Light-up stage under the chandelier', alt: 'White light-up DJ booth and curved steps under a crystal chandelier' },
   { photo: 'led-robot', group: 'On the floor', caption: 'The LED robot joins in', alt: 'Guest dancing with a tall robot covered in green LED lights' },
   { photo: 'ballroom-red', group: 'Setups', caption: 'Your name in lights', alt: 'Red-lit ballroom with a name projected in light across the dance floor' },
   { photo: 'led-floor-tent', group: 'LED floors', caption: 'LED floor under a tent', alt: 'Colored LED dance floor under a white tent with chairs around it' },
+  { photo: 'quince-cake', group: 'On the floor', caption: 'Fifteen', alt: 'Family around a quinceañera cake with the DJ setup behind them', type: 'Quinceañera' },
+  { photo: 'booth-group', group: 'Photo booths', caption: 'The whole crew', alt: 'Wedding party striking poses in front of a sparkly backdrop', type: 'Wedding' },
   { photo: 'mirror-booth-group', group: 'Photo booths', caption: 'Everyone in the mirror booth', alt: 'Group of guests posing in front of a full-length mirror photo booth', type: 'Wedding' },
   { photo: 'father-daughter', group: 'On the floor', caption: 'A slow dance', alt: 'Bride slow dancing with a man in a black suit', type: 'Wedding' },
   { photo: 'lounge-blue', group: 'Lounge & bars', caption: 'Glowing high-tops', alt: 'White cocktail tables lit blue with clear stools and white sofas' },
   { photo: 'love-letters', group: 'Setups', caption: 'LOVE in lights', alt: 'Tall light-up LOVE letters in front of a pink-lit DJ booth', type: 'Wedding' },
+  { photo: 'sweet-16-girl', group: 'On the floor', caption: 'Sweet 16', alt: 'Girl in a navy gown beside her Sweet 16 dessert table', type: 'Sweet 16' },
   { photo: 'sweet-16-stage', group: 'Setups', caption: 'A stage for a Sweet 16', alt: 'White light-up stage with steps and a name screen at a Sweet 16', type: 'Sweet 16' },
   { photo: 'room-3d-graffiti', group: 'Photo booths', caption: 'Graffiti 3D room', alt: 'Walk-in photo room with pink graffiti walls and gold balloons' },
   { photo: 'led-floor-patio', group: 'LED floors', caption: 'Backyard dance floor', alt: 'LED dance floor in red, blue, and yellow on a brick patio' },
   { photo: 'blue-setup', group: 'Setups', caption: 'All white, washed in blue', alt: 'White DJ booth, light columns, and speakers lit in blue' },
   { photo: 'led-bar', group: 'Lounge & bars', caption: 'The LED bar', alt: 'Bar lit in red, white, and blue' },
   { photo: 'mirror-booth-couple', group: 'Photo booths', caption: 'Just the two of them', alt: 'Couple posing at a mirror photo booth with a silver backdrop', type: 'Wedding' },
-  { photo: 'stage-white', group: 'Setups', caption: 'Wide light-up stage', alt: 'Wide white light-up stage with two moving-head lights' },
-  { photo: 'stage-green', group: 'Setups', caption: 'Green room, two screens', alt: 'DJ setup with two screens in a green-lit room' },
   { photo: 'lounge-led-floor', group: 'LED floors', caption: 'Lounge beside the floor', alt: 'White lounge sofas next to a mirrored LED dance floor' },
-  { photo: 'booth-360', group: 'Photo booths', caption: '360 booth, red carpet', alt: '360 photo booth platform on a red carpet with light tubes' },
   { photo: 'stage-pink', group: 'Setups', caption: 'All pink', alt: 'DJ booth, stage, and columns glowing pink', type: 'Quinceañera' },
-  { photo: 'lounge-white', group: 'Lounge & bars', caption: 'White lounge in the round', alt: 'White lounge benches and sofas around a round ottoman' },
-  { photo: 'booth-album', group: 'Photo booths', caption: 'The guest book fills up', alt: 'Guest book with photo strips and handwritten notes' },
   { photo: 'name-screen', group: 'Setups', caption: 'Names on the screen', alt: 'Screen showing a couple’s names inside a neon heart', type: 'Wedding' },
   { photo: 'stage-gold', group: 'Setups', caption: 'Warm gold for a wedding', alt: 'Light-up steps and DJ booth in warm gold light with a wedding cake nearby', type: 'Wedding' },
   { photo: 'led-floor', group: 'LED floors', caption: 'Up close on the LED floor', alt: 'Close view of a blue and purple LED dance floor' },
   { photo: 'lounge-led', group: 'Lounge & bars', caption: 'Lounge with glowing tables', alt: 'White sofas around tables glowing green and blue' },
   { photo: 'room-3d-neon', group: 'Photo booths', caption: 'Neon 3D room', alt: 'Walk-in photo room with dripping paint walls and a neon sign' },
-  { photo: 'stage-blue', group: 'Setups', caption: 'Three stages in blue', alt: 'Three light-up platforms in a blue-lit room with screens' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -365,8 +368,8 @@ export const reviews: { name: string; detail: string; short: string; full: strin
 ];
 
 export const videoTestimonials = [
-  { id: 'rob-krista', names: 'Rob & Krista', detail: 'Wedding · August 17, 2025', src: `${R}rob-krista.mp4`, poster: `${R}rob-krista-poster.webp`, length: '21 seconds' },
-  { id: 'dan-cindy', names: 'Dan & Cindy', detail: 'Wedding · August 2, 2025', src: `${R}dan-cindy.mp4`, poster: `${R}dan-cindy-poster.webp`, length: '15 seconds' },
+  { id: 'rob-krista', names: 'Rob & Krista', detail: 'Wedding · August 17, 2025', src: `${R}rob-krista.mp4`, poster: `${R}rob-krista-poster.webp`, film: 'rob-krista' as const, length: '21 seconds' },
+  { id: 'dan-cindy', names: 'Dan & Cindy', detail: 'Wedding · August 2, 2025', src: `${R}dan-cindy.mp4`, poster: `${R}dan-cindy-poster.webp`, film: 'dan-cindy' as const, length: '15 seconds' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -467,7 +470,9 @@ export type OccasionCopy = {
   heading: string;
   body: string[];
   bullets: string[];
+  /** Top of the page (or `film` when set), then the two beside the text. */
   photos: [PhotoName, PhotoName, PhotoName];
+  film?: FilmName;
   /** Names from `reviews` to show on the page. */
   reviewers?: string[];
   faqs: string[];
@@ -484,7 +489,8 @@ export const weddingCopy: OccasionCopy = {
     'Already have a planner? We work with them. Need more help? We can coordinate the day, arrange live musicians, and even help you find an officiant.',
   ],
   bullets: ['DJ & MC', 'Ceremony music, live or recorded', 'Uplighting & dancing on the clouds', 'Photo booth & photo montage', 'Online planner for songs & timeline', 'Song requests from your guests'],
-  photos: ['cloud-dance', 'stage-gold', 'mirror-booth-couple'],
+  photos: ['mood-ballroom', 'cloud-dance', 'mirror-booth-couple'],
+  film: 'wedding',
   reviewers: ['DeNae H', 'Kimberly', 'Abigail G'],
   faqs: ['How early should I book?', 'Can we choose the music?', 'Do you need a contract and deposit?', 'Do you bring backup equipment?'],
 };
@@ -500,12 +506,13 @@ export const sweet16Copy: OccasionCopy = {
     'Add a light-up stage for the entrance, a photo montage on big screens, a candle lighting with music for each person, and favors for guests to take home.',
   ],
   bullets: ['DJ & MC', 'Club-style lighting & lasers', 'Light-up stage & LED dance floor', 'Photo & video montage on screen', 'Candle lighting music', 'Party favors & keepsakes'],
-  photos: ['sweet-16-stage', 'dance-crowd', 'room-3d-graffiti'],
+  photos: ['sweet-16-stage', 'sweet-16-girl', 'room-3d-graffiti'],
+  film: 'nightclub',
   faqs: ['Do you play clean versions?', 'Can I give you a do-not-play list?', 'How early should I book?', 'How do you work out the price?'],
 };
 
 export const quinceCopy: OccasionCopy = {
-  title: 'Quinceañeras',
+  title: 'Quinceañeras,',
   accent: 'every tradition.',
   eyebrow: 'DJs y MCs bilingües',
   lead: 'Bilingual DJs and MCs, a large Latin music selection, and a team that already knows the order of the night.',
@@ -515,7 +522,7 @@ export const quinceCopy: OccasionCopy = {
     'Then the floor opens up, with music for the court, the cousins, and the grandparents.',
   ],
   bullets: ['Introduction of the court with the Tiempo de Vals', 'Father–daughter waltz', 'El brindis, the toast', 'Presentation of the scepter', 'Cutting of the cake', 'Final dance with her escort'],
-  photos: ['stage-pink', 'led-floor', 'ballroom-blue'],
+  photos: ['quince-cake', 'led-floor', 'blue-setup'],
   reviewers: ['Brian & Rachel M.'],
   faqs: ['How early should I book?', 'Can we choose the music?', 'How do you work out the price?', 'How far will you travel?'],
 };
@@ -531,7 +538,7 @@ export const mitzvahCopy: OccasionCopy = {
     'We plan the reception carefully with you. Add live musicians, karaoke, favors, custom decorations for your theme, or a coordinator to handle the planning.',
   ],
   bullets: ['MC, DJ & dance leader', 'Hora & candle lighting', 'Music for kids and adults', 'Custom theme decorations', 'Photo booths & 3D rooms', 'Party favors & giveaways'],
-  photos: ['hora-lift', 'lounge-led-floor', 'room-3d-neon'],
+  photos: ['hora-lift', 'party-crowd', 'room-3d-neon'],
   faqs: ['Do you play clean versions?', 'How early should I book?', 'How do you work out the price?', 'Are you insured?'],
 };
 
@@ -546,12 +553,12 @@ export const corporateCopy: OccasionCopy = {
     'We also handle screens, microphones, and sound for speeches and awards.',
   ],
   bullets: ['Holiday & retirement parties', 'Awards banquets', 'Casino & theme nights', 'Game shows with custom questions', 'Karaoke with a host', 'Summer picnics & family days'],
-  photos: ['screens-setup', 'lounge-white', 'led-bar'],
+  photos: ['mood-toast', 'screens-setup', 'lounge-led-floor'],
   faqs: ['How do you work out the price?', 'Are you insured?', 'Do you advertise at my event?', 'How far will you travel?'],
 };
 
 export const birthdayCopy: OccasionCopy = {
-  title: 'Birthday parties',
+  title: 'Birthday parties,',
   accent: 'big or small.',
   eyebrow: 'Backyard, tent, or ballroom',
   lead: 'A first birthday, a 30th, or an 80th. Tell us who it’s for and we’ll plan the music and the room around them.',
@@ -561,7 +568,7 @@ export const birthdayCopy: OccasionCopy = {
     'Add karaoke, a photo montage on screen, a photo booth, or popcorn and cotton candy machines.',
   ],
   bullets: ['DJ & MC', 'LED dance floor, indoors or out', 'Photo montage on screen', 'Karaoke & games', 'Photo booths', 'Popcorn, cotton candy & inflatables'],
-  photos: ['led-floor-tent', 'stage-purple', 'led-bar'],
+  photos: ['mood-sparkler', 'led-floor-tent', 'room-3d-graffiti'],
   faqs: ['How do you work out the price?', 'Can we choose the music?', 'How early should I book?', 'What kinds of events do you do?'],
 };
 
@@ -576,12 +583,12 @@ export const schoolCopy: OccasionCopy = {
     'For family nights we add group dances, contests, and karaoke. For fundraisers and assemblies, a game show with real buzzers.',
   ],
   bullets: ['High school & middle school dances', 'Graduation nights', 'Field days & assemblies', 'Family nights & fundraisers', 'Karaoke', 'Game shows'],
-  photos: ['stage-green', 'dance-crowd', 'booth-360'],
+  photos: ['mood-concert', 'truss-setup', 'dance-crowd'],
   faqs: ['Do you play clean versions?', 'Are you insured?', 'How do you work out the price?', 'Do you advertise at my event?'],
 };
 
 export const privateCopy: OccasionCopy = {
-  title: 'Private parties',
+  title: 'Private parties,',
   accent: 'any reason to celebrate.',
   eyebrow: 'Large or small, indoors or out',
   lead: 'Anniversaries, engagements, reunions, pool parties, and block parties. Tell us the place and the people, and we’ll bring the rest.',
@@ -591,6 +598,6 @@ export const privateCopy: OccasionCopy = {
     'Want it to feel like a lounge? Add white sofas, glowing tables, and an LED bar.',
   ],
   bullets: ['Anniversaries & engagements', 'Reunions & holiday parties', 'Pool & block parties', 'Lounge furniture & LED bar', 'Karaoke', 'Photo booths'],
-  photos: ['lounge-led', 'led-floor-patio', 'love-letters'],
+  photos: ['mood-masks', 'led-floor-patio', 'love-letters'],
   faqs: ['What kinds of events do you do?', 'How do you work out the price?', 'How far will you travel?', 'Can we choose the music?'],
 };

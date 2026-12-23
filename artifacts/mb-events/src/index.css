@@ -387,18 +387,27 @@
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Home photos: the first stays put, the next two fade over it in turn. */
-@keyframes hero-slide-2 { 0%, 28% { opacity: 0; } 34%, 66% { opacity: 1; } 67%, 100% { opacity: 0; } }
-@keyframes hero-slide-3 { 0%, 61% { opacity: 0; } 66%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.hero-slide-2 { animation: hero-slide-2 24s linear infinite; }
-.hero-slide-3 { animation: hero-slide-3 24s linear infinite; }
+/* Darkens a clip or photo just enough for the menu and the words over it. */
 .hero-veil {
   background:
-    linear-gradient(90deg, rgba(9, 9, 11, 0.78) 0%, rgba(9, 9, 11, 0.42) 45%, rgba(9, 9, 11, 0) 78%),
-    linear-gradient(0deg, rgba(9, 9, 11, 0.96) 0%, rgba(9, 9, 11, 0.5) 38%, rgba(9, 9, 11, 0) 70%);
+    linear-gradient(180deg, rgba(9, 9, 11, 0.62) 0, rgba(9, 9, 11, 0) 150px),
+    linear-gradient(90deg, rgba(9, 9, 11, 0.8) 0%, rgba(9, 9, 11, 0.5) 38%, rgba(9, 9, 11, 0) 72%),
+    linear-gradient(0deg, rgba(9, 9, 11, 0.9) 0%, rgba(9, 9, 11, 0.35) 32%, rgba(9, 9, 11, 0) 60%);
 }
+.hero-words { text-shadow: 0 1px 22px rgba(9, 9, 11, 0.65); }
+.hero-words button, .hero-words a { text-shadow: none; }
 @media (max-aspect-ratio: 1/1) {
-  .hero-veil { background: linear-gradient(0deg, #09090b 4%, rgba(9, 9, 11, 0.86) 40%, rgba(9, 9, 11, 0.2) 72%, rgba(9, 9, 11, 0.3) 100%); }
+  .hero-veil {
+    background:
+      linear-gradient(180deg, rgba(9, 9, 11, 0.6) 0, rgba(9, 9, 11, 0) 120px),
+      linear-gradient(0deg, #09090b 4%, rgba(9, 9, 11, 0.88) 36%, rgba(9, 9, 11, 0.5) 56%, rgba(9, 9, 11, 0) 76%);
+  }
+  /* A wide photo on a tall screen: fill the top, then fade out behind the words. */
+  .hero-photo {
+    height: 64%;
+    -webkit-mask-image: linear-gradient(#000 60%, transparent);
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
 }
 @keyframes ember-glow {
   0%, 100% { opacity: .35; }

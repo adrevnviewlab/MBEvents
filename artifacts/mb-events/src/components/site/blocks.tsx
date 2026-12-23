@@ -15,13 +15,14 @@ import {
   type Faq,
 } from '@/lib/content';
 import { photoSizes, type PhotoName } from '@/lib/photos';
+import { Film } from '@/components/site/film';
 import { Reveal, RevealGroup, RevealItem } from '@/components/site/motion';
 import { useSiteFunnels } from '@/components/site/site-funnels';
 import { Button, SectionEyebrow, TextLink } from '@/components/site/ui';
 
 export const sectionClass = 'px-5 py-20 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-28';
 
-/** A real MB Events photo, sent at the right size for the screen. */
+/** A photo, sent at the right size for the screen. */
 export function Photo({
   name,
   alt = '',
@@ -71,12 +72,7 @@ export function SectionHeading({
         <SectionEyebrow>{eyebrow}</SectionEyebrow>
         <h2 className="mt-5 max-w-3xl text-balance font-display text-[2.6rem] leading-[1] sm:text-6xl">
           {title}
-          {accent && (
-            <>
-              {' '}
-              <em className="text-[var(--mb-champagne)]">{accent}</em>
-            </>
-          )}
+          {accent && ` ${accent}`}
         </h2>
       </div>
       {text && <p className="max-w-sm text-base leading-7 text-[var(--mb-muted)]">{text}</p>}
@@ -133,7 +129,7 @@ export function Awards({ id = 'awards' }: { id?: string }) {
               key={`${award.by}-${award.year}`}
               className={`flex flex-col border-[var(--mb-line-strong)] p-5 sm:p-7 ${i % 2 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
             >
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[var(--mb-champagne)]">
+              <p className="text-sm font-bold text-[var(--mb-champagne)]">
                 {award.kind === 'won' ? award.year : `${award.year} nominee`}
               </p>
               <p className="mt-3 font-display text-2xl leading-tight sm:text-3xl">{award.by}</p>
@@ -266,7 +262,7 @@ function VideoCard({ video }: { video: (typeof videoTestimonials)[number] }) {
             aria-label={`Play ${video.names}’s video, ${video.length}, with sound`}
             className="group absolute inset-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--mb-champagne)]"
           >
-            <img src={video.poster} alt="" width={1280} height={720} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <Film name={video.film} card />
             <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[var(--mb-champagne)] text-[var(--mb-ink)] shadow-2xl transition-transform group-hover:scale-110">
               <Play size={26} fill="currentColor" className="ml-1" aria-hidden />
             </span>
@@ -346,23 +342,25 @@ export function FinalCta({
 }) {
   const { openBuilder, openDate } = useSiteFunnels();
   return (
-    <section className="bg-[var(--mb-champagne)] px-5 py-20 text-[var(--mb-ink)] sm:px-8 lg:px-12 lg:py-24">
-      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-10 lg:flex-row lg:items-end">
+    <section className="relative overflow-hidden px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-40">
+      <Film name="sparkler" />
+      <div className="absolute inset-0 bg-[var(--mb-ink)]/45" aria-hidden />
+      <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-10 lg:flex-row lg:items-end">
         <div>
           <h2 className="max-w-2xl text-balance font-display text-5xl leading-none sm:text-7xl">{title}</h2>
-          <p className="mt-5 max-w-lg text-base leading-7 text-[var(--mb-ink)]/80">{text}</p>
+          <p className="mt-5 max-w-lg text-base leading-7 ">{text}</p>
         </div>
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button onClick={openDate} variant="dark" testId={`button-${testPrefix}-date`} showArrow={false} className="!bg-[var(--mb-ink)] !text-[var(--mb-ivory)] hover:!bg-[var(--mb-charcoal)]">
+            <Button onClick={openDate} variant="red" testId={`button-${testPrefix}-date`} showArrow={false}>
               Check my date
               <CalendarDays size={15} aria-hidden />
             </Button>
-            <Button onClick={() => openBuilder()} variant="ghost" testId={`button-${testPrefix}-build`} className="!border-[var(--mb-ink)]/40 !text-[var(--mb-ink)] hover:!border-[var(--mb-ink)] hover:!bg-transparent hover:!text-[var(--mb-ink)]">
+            <Button onClick={() => openBuilder()} variant="outline" testId={`button-${testPrefix}-build`}>
               Build my event
             </Button>
           </div>
-          <a href={`tel:${brand.phoneTel}`} className="inline-flex min-h-11 items-center gap-2 text-base font-bold underline decoration-[var(--mb-ink)]/30 underline-offset-4 hover:decoration-[var(--mb-ink)]">
+          <a href={`tel:${brand.phoneTel}`} className="inline-flex min-h-11 items-center gap-2 text-base font-bold underline decoration-white/35 underline-offset-4 hover:text-[var(--mb-champagne)]">
             <Phone size={16} aria-hidden />
             Or call {brand.phone}
           </a>

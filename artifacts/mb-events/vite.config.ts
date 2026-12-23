@@ -29,12 +29,12 @@ export default defineConfig(async ({ isSsrBuild }) => ({
     tailwindcss(),
     runtimeErrorOverlay(),
     {
-      // Older stock photos and clips stay in the repo but are not published.
-      name: 'publish-only-real-media',
+      // The older full-size photos and clips stay in the repo but are not published.
+      name: 'publish-only-used-media',
       closeBundle() {
         if (isSsrBuild) return;
         const out = path.resolve(import.meta.dirname, 'dist/public');
-        const keep: Record<string, string[]> = { media: ['real'], assets: ['mb-events-logo.png'] };
+        const keep: Record<string, string[]> = { media: ['real', 'mood', 'film'], assets: ['mb-events-logo.png'] };
         for (const [dir, names] of Object.entries(keep)) {
           for (const name of fs.readdirSync(path.resolve(import.meta.dirname, 'public', dir))) {
             if (!names.includes(name)) fs.rmSync(path.join(out, dir, name), { recursive: true, force: true });
