@@ -17,6 +17,7 @@
     "jobs:worker": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/job-worker.ts",
     "check:integrations": "node scripts/integration-check.mjs",
     "smoke:prod": "node scripts/run-smoke-prod.mjs",
+    "test:admin-login": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/admin-login-test.ts",
     "test:foundation": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/foundation-test.ts",
     "test:crm": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/crm-test.ts",
     "test:portal": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/portal-test.ts",

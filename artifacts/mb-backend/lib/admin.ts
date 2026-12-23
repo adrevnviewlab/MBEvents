@@ -32,6 +32,12 @@ export function isOwner(email: string) {
   return !!ownerEmail() && email.toLowerCase() === ownerEmail();
 }
 
+// The owner signs in with MB_ADMIN_PASSWORD only. Unset or shorter than 8 characters keeps owner sign-in closed.
+const OWNER_PASSWORD_MIN = 8;
+function ownerPasswordReady() {
+  return (env.MB_ADMIN_PASSWORD ?? "").length >= OWNER_PASSWORD_MIN;
+}
+
 export type Actor = { email: string; userId: string | null; role: Role };
 
 type SessionRow = { email: string; credential: string; mfa_verified: boolean; user_id: string | null; mfa_enabled: boolean | null; disabled_at: string | null; role: string | null };
@@ -65,8 +71,8 @@ export async function getActor(): Promise<Actor | null> {
 }
 
 async function credentialTag(email: string) {
-  // Always return a stable tag — empty owner password still needs a non-empty session credential.
-  if (isOwner(email)) return (await sha256(`owner:${env.MB_ADMIN_PASSWORD ?? ""}`)).slice(0, 24);
+  // No owner password means no valid owner session. Changing the password signs every owner session out.
+  if (isOwner(email)) return ownerPasswordReady() ? (await sha256(`owner:${env.MB_ADMIN_PASSWORD}`)).slice(0, 24) : "";
   const staff = await env.DB!.prepare("SELECT password_hash FROM users WHERE email = ?").bind(email).first<{ password_hash: string | null }>();
   const hash = staff?.password_hash ?? (await env.DB!.prepare("SELECT password_hash FROM admin_users WHERE email = ?").bind(email).first<{ password_hash: string }>())?.password_hash;
   return hash ? (await sha256(`staff:${hash}`)).slice(0, 24) : "";
@@ -135,19 +141,16 @@ export async function checkAdminLogin(rawEmail: string, password: string) {
   const email = resolveLoginEmail(rawEmail);
   const invalid = new PlannerError("That email and password don't match.", 401);
   if (devAuthOpen()) return email || localActor().email;
-  if (!email) throw invalid;
+  if (!email || !password) throw invalid;
 
   const lock = await db.prepare("SELECT failures, locked_until FROM admin_login_failures WHERE email = ?").bind(email).first<{ failures: number; locked_until: string | null }>();
   if (lock?.locked_until && lock.locked_until > new Date().toISOString()) throw new PlannerError("Too many attempts. Try again in 15 minutes.", 429);
 
   let ok = false;
   if (isOwner(email)) {
-    const expected = env.MB_ADMIN_PASSWORD ?? "";
-    // Empty MB_ADMIN_PASSWORD = passwordless owner (username only).
-    if (expected.length === 0) ok = password.length === 0;
-    else ok = expected.length >= 8 && (await sha256(password)) === (await sha256(expected));
+    if (!ownerPasswordReady()) console.warn("[admin] Owner sign-in refused: MB_ADMIN_PASSWORD is not set or is shorter than 8 characters.");
+    ok = ownerPasswordReady() && (await sha256(password)) === (await sha256(env.MB_ADMIN_PASSWORD ?? ""));
   } else {
-    if (!password) throw invalid;
     const staff = await db.prepare("SELECT password_hash, disabled_at FROM users WHERE email = ?").bind(email).first<{ password_hash: string | null; disabled_at: string | null }>();
     const hash = staff?.password_hash ?? (await db.prepare("SELECT password_hash FROM admin_users WHERE email = ?").bind(email).first<{ password_hash: string }>())?.password_hash;
     ok = !!hash && (await verifyPassword(password, hash));
