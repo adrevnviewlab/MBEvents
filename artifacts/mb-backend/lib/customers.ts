@@ -4,6 +4,7 @@ import { phoneKey } from "@/lib/crm";
 import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { ledgerForEvents } from "@/lib/finance";
+import { isDay, officeToday } from "@/lib/office-input";
 import { cleanEmail } from "@/lib/records";
 
 /**
@@ -54,12 +55,13 @@ function plannerHref(plannerId: string | null, eventId: string, room = "overview
 
 export async function customerById(id: string) {
   return database().prepare(
-    "SELECT id, name, email, phone, marketing_opt_in, created_at::text AS created_at, updated_at::text AS updated_at FROM customers WHERE id = ?",
+    "SELECT id, name, email, phone, birthday::text AS birthday, marketing_opt_in, created_at::text AS created_at, updated_at::text AS updated_at FROM customers WHERE id = ?",
   ).bind(id).first<{
     id: string;
     name: string;
     email: string;
     phone: string;
+    birthday: string | null;
     marketing_opt_in: boolean | null;
     created_at: string;
     updated_at: string;
@@ -108,7 +110,7 @@ export async function findCustomerDuplicates(customerId: string, email: string, 
 
 export async function updateCustomer(
   id: string,
-  patch: { name?: string; email?: string; phone?: string },
+  patch: { name?: string; email?: string; phone?: string; birthday?: string | null },
   actor: CustomerActor,
 ) {
   assertCan(actor.role, "customers.write");
@@ -118,6 +120,8 @@ export async function updateCustomer(
   const name = patch.name !== undefined ? patch.name.trim().slice(0, 200) || current.name : current.name;
   const email = patch.email !== undefined ? cleanEmail(patch.email) : cleanEmail(current.email);
   const phone = patch.phone !== undefined ? patch.phone.trim().slice(0, 40) : (current.phone || "");
+  const birthday = patch.birthday !== undefined ? patch.birthday || null : current.birthday;
+  if (birthday && patch.birthday !== undefined && (!isDay(birthday) || birthday > await officeToday())) throw new AppError("Enter a real birthday, with the year.", 400);
 
   if (email && email !== cleanEmail(current.email)) {
     const clash = await database().prepare(
@@ -127,8 +131,8 @@ export async function updateCustomer(
   }
 
   await database().prepare(
-    "UPDATE customers SET name = ?, email = ?, phone = ?, updated_at = now() WHERE id = ?",
-  ).bind(name, email, phone, id).run();
+    "UPDATE customers SET name = ?, email = ?, phone = ?, birthday = ?::date, updated_at = now() WHERE id = ?",
+  ).bind(name, email, phone, birthday, id).run();
 
   await audit({
     actorEmail: actor.email,
@@ -136,8 +140,8 @@ export async function updateCustomer(
     action: "customer_updated",
     entity: "customers",
     subjectId: id,
-    before: { name: current.name, email: current.email, phone: current.phone },
-    after: { name, email, phone },
+    before: { name: current.name, email: current.email, phone: current.phone, birthday: current.birthday },
+    after: { name, email, phone, birthday },
   });
 
   return customerById(id);
@@ -165,6 +169,7 @@ export async function mergeCustomers(survivorId: string, absorbedId: string, act
   const email = survivorEmail || absorbedEmail;
   const phone = (survivor.phone || "").trim() || (absorbed.phone || "").trim();
   const marketing = survivor.marketing_opt_in ?? absorbed.marketing_opt_in;
+  const birthday = survivor.birthday ?? absorbed.birthday;
 
   const db = database();
   await db.batch([
@@ -172,9 +177,10 @@ export async function mergeCustomers(survivorId: string, absorbedId: string, act
     db.prepare("UPDATE leads SET customer_id = ? WHERE customer_id = ?").bind(survivorId, absorbedId),
     db.prepare("UPDATE notifications SET customer_id = ? WHERE customer_id = ?").bind(survivorId, absorbedId),
     db.prepare("UPDATE message_jobs SET customer_id = ? WHERE customer_id = ?").bind(survivorId, absorbedId),
+    db.prepare("UPDATE contact_log SET customer_id = ? WHERE customer_id = ?").bind(survivorId, absorbedId),
     db.prepare(
-      "UPDATE customers SET name = ?, email = ?, phone = ?, marketing_opt_in = ?, updated_at = now() WHERE id = ?",
-    ).bind(name, email, phone, marketing, survivorId),
+      "UPDATE customers SET name = ?, email = ?, phone = ?, marketing_opt_in = ?, birthday = ?::date, updated_at = now() WHERE id = ?",
+    ).bind(name, email, phone, marketing, birthday, survivorId),
     db.prepare("DELETE FROM customers WHERE id = ?").bind(absorbedId),
   ]);
 
@@ -187,6 +193,32 @@ export async function mergeCustomers(survivorId: string, absorbedId: string, act
     before: { absorbedId, absorbedEmail, absorbedName: absorbed.name },
     after: { name, email, phone },
   });
+}
+
+/** Birthdays in the next days, soonest first. February 29 counts as March 1 in a short year. */
+export async function upcomingBirthdays(role: Role, days = 45) {
+  assertCan(role, "office.access");
+  assertCan(role, "customers.read");
+  const today = await officeToday();
+  const rows = await database().prepare(
+    "SELECT id, name, email, phone, birthday::text AS birthday FROM customers WHERE birthday IS NOT NULL",
+  ).all<{ id: string; name: string; email: string; phone: string; birthday: string }>();
+  const start = Date.parse(`${today}T00:00:00Z`);
+  return rows.results.map((row) => {
+    const [bornYear, month, day] = row.birthday.split("-").map(Number);
+    const year = Number(today.slice(0, 4));
+    const thisYear = Date.UTC(year, month - 1, day);
+    const next = new Date(thisYear >= start ? thisYear : Date.UTC(year + 1, month - 1, day));
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email || "",
+      phone: row.phone || "",
+      on: next.toISOString().slice(0, 10),
+      turning: next.getUTCFullYear() - bornYear,
+      inDays: Math.round((next.getTime() - start) / 864e5),
+    };
+  }).filter((row) => row.inDays <= days).sort((a, b) => a.inDays - b.inDays || a.name.localeCompare(b.name));
 }
 
 export async function customerProfile(id: string, role: Role) {
@@ -562,6 +594,7 @@ export async function customerProfile(id: string, role: Role) {
       name: customer.name,
       email: customer.email || "",
       phone: customer.phone || "",
+      birthday: customer.birthday,
       marketingOptIn: customer.marketing_opt_in,
       createdAt: customer.created_at,
       updatedAt: customer.updated_at,

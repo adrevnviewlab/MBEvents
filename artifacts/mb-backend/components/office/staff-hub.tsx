@@ -1,38 +1,38 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { StaffManager } from "@/components/admin-auth";
 import { CrewDesk } from "@/components/office/crew";
+import { CrewNewsDesk, TimeOffDeskView } from "@/components/office/crew-requests";
 
-export function StaffHub({ canRoster, canManageLogins }: { canRoster: boolean; canManageLogins: boolean }) {
+type Tab = "roster" | "time-off" | "news" | "logins";
+
+export function StaffHub({ canRoster, canSchedule, canManageLogins }: { canRoster: boolean; canSchedule: boolean; canManageLogins: boolean }) {
   const params = useSearchParams();
-  const initialTab = useMemo(() => {
-    const tab = params.get("tab");
-    if (tab === "logins" && canManageLogins) return "logins" as const;
-    if (canRoster) return "roster" as const;
-    return canManageLogins ? "logins" as const : "roster" as const;
-  }, [params, canRoster, canManageLogins]);
-  const [tab, setTab] = useState<"roster" | "logins">(initialTab);
+  const tabs = ([
+    { id: "roster", label: "Roster", show: canRoster },
+    { id: "time-off", label: "Time off", show: canSchedule },
+    { id: "news", label: "Crew news", show: canSchedule },
+    { id: "logins", label: "Logins", show: canManageLogins },
+  ] satisfies { id: Tab; label: string; show: boolean }[]).filter((item) => item.show);
+  const [tab, setTab] = useState<Tab>(() => tabs.find((item) => item.id === params.get("tab"))?.id ?? tabs[0]?.id ?? "roster");
   const personId = params.get("person") ?? "";
 
   return (
     <div className="pl">
       <div className="pl-wrap" style={{ paddingBottom: 0 }}>
         <div className="of-toolbar" role="tablist" aria-label="Staff sections">
-          {canRoster ? (
-            <button type="button" className={`pl-btn ${tab === "roster" ? "" : "ghost"}`} role="tab" aria-selected={tab === "roster"} onClick={() => setTab("roster")}>
-              Roster
+          {tabs.map((item) => (
+            <button key={item.id} type="button" className={`pl-btn ${tab === item.id ? "" : "ghost"}`} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>
+              {item.label}
             </button>
-          ) : null}
-          {canManageLogins ? (
-            <button type="button" className={`pl-btn ${tab === "logins" ? "" : "ghost"}`} role="tab" aria-selected={tab === "logins"} onClick={() => setTab("logins")}>
-              Logins
-            </button>
-          ) : null}
+          ))}
         </div>
       </div>
       {tab === "roster" && canRoster ? <CrewDesk initialPersonId={personId} /> : null}
+      {tab === "time-off" && canSchedule ? <TimeOffDeskView /> : null}
+      {tab === "news" && canSchedule ? <CrewNewsDesk /> : null}
       {tab === "logins" && canManageLogins ? <StaffManager embedded /> : null}
     </div>
   );

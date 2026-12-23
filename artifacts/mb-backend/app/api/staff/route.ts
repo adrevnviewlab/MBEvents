@@ -34,6 +34,7 @@ export async function POST(request: Request) {
     if (action === "profile") {
       await updateOwnProfile(actor.userId, String(body.profileType ?? ""), Array.isArray(body.skills) ? body.skills.map(String) : []);
     } else if (action === "block") {
+      if (actor.role === "staff") throw new PlannerError("Ask for time off instead. The office approves it first.", 403);
       await addStaffBlock({
         actorRole: actor.role,
         actorUserId: actor.userId,

@@ -12,11 +12,12 @@ export default async function StaffPage() {
   await requireAdminPage("/admin/staff", "office.access");
   const actor = await getActor();
   const canRoster = !!actor && can(actor.role, "staff.read");
+  const canSchedule = !!actor && can(actor.role, "assignments.read");
   const canManageLogins = !!actor && can(actor.role, "users.manage");
   if (!canRoster && !canManageLogins) redirect("/admin/login?reason=role");
   return (
     <Suspense fallback={<p className="pl-empty">Loading…</p>}>
-      <StaffHub canRoster={canRoster} canManageLogins={canManageLogins} />
+      <StaffHub canRoster={canRoster} canSchedule={canSchedule} canManageLogins={canManageLogins} />
     </Suspense>
   );
 }

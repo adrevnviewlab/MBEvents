@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ContactLog } from "@/components/office/contact-log";
 import { api } from "@/components/planner/ui";
 
 type StageChoice = { key: string; label: string };
@@ -255,6 +256,8 @@ export function LeadEditor({
           ) : null}
         </section>
       )}
+
+      <ContactLog subject="lead" id={id} />
 
       <section className="of-panel">
         <div className="of-panel-head"><h2>Communication & history</h2></div>

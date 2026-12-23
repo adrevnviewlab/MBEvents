@@ -8,6 +8,7 @@ const patchSchema = z.object({
   name: z.string().min(1).max(200).optional(),
   email: z.string().max(200).optional(),
   phone: z.string().max(40).optional(),
+  birthday: z.string().max(10).nullable().optional(),
 }).strict();
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -40,6 +41,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         name: customer.name,
         email: customer.email || "",
         phone: customer.phone || "",
+        birthday: customer.birthday,
       },
     });
   } catch (error) {

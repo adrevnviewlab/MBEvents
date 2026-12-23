@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/components/planner/ui";
+import { BirthdayList } from "@/components/office/birthdays";
 
 type Customer = {
   id: string;
@@ -49,9 +50,11 @@ export function OfficeClients() {
           <div className="of-crm-header-actions">
             <a className="pl-btn sm ghost" href="/admin/leads">Leads</a>
             <a className="pl-btn sm ghost" href="/admin/calendar">Calendar</a>
+            <a className="pl-btn sm ghost" href="/admin/data">Import & export</a>
           </div>
         </header>
         {error && <p className="of-state of-state-error" role="alert">{error}</p>}
+        <BirthdayList />
         <div className="of-toolbar">
           <input
             className="of-search"

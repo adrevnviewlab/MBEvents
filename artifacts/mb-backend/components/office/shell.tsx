@@ -74,6 +74,8 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Finances",
     items: [
       { href: "/admin/payments", label: "Invoices & Payments", icon: "card", permission: "payments.read" },
+      { href: "/admin/money", label: "Money In & Out", icon: "bars", permission: "payments.read" },
+      { href: "/admin/payroll", label: "Staff Pay", icon: "users", permission: "assignments.read" },
     ],
   },
   {
@@ -81,6 +83,8 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Business",
     items: [
       { href: "/admin/report", label: "Reports", icon: "bars", permission: "payments.read" },
+      { href: "/admin/reviews", label: "Client Reviews", icon: "check", permission: "events.read" },
+      { href: "/admin/data", label: "Import & Export", icon: "doc", permission: "customers.read" },
       { href: "/admin/automations", label: "Marketing", icon: "send", permission: "automations.read" },
       { href: "/admin/settings", label: "Settings", icon: "sliders", permission: "settings.read" },
     ],

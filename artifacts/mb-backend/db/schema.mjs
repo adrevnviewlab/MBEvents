@@ -59,6 +59,17 @@ export const requiredTables = [
   "event_checklist",
   "event_requirements",
   "incident_reports",
+  "office_expenses",
+  "other_income",
+  "mileage_trips",
+  "work_hours",
+  "staff_payments",
+  "staff_payment_lines",
+  "time_off_requests",
+  "staff_announcements",
+  "calendar_feeds",
+  "contact_log",
+  "document_templates",
 ];
 
 export const requiredViews = ["audit_logs"];

@@ -323,10 +323,15 @@ export function totals(admin: AdminData) {
 
 const longDate = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { dateStyle: "long" });
 
+export const mergeTags = [
+  "client_name", "email", "phone", "event_type", "event_date", "start_time", "end_time", "venue", "guest_count",
+  "package", "line_items", "payment_schedule", "total", "paid", "balance", "today",
+] as const;
+
 export function fillMergeTags(body: string, data: PlannerData, admin: AdminData) {
   const t = totals(admin);
   const d = data.details;
-  const tags: Record<string, string> = {
+  const tags: Record<(typeof mergeTags)[number], string> = {
     client_name: d.clientNames,
     email: d.email,
     phone: d.phone,
@@ -346,7 +351,7 @@ export function fillMergeTags(body: string, data: PlannerData, admin: AdminData)
     balance: money(t.balance),
     today: new Date().toLocaleDateString("en-US", { dateStyle: "long" }),
   };
-  return body.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key: string) => tags[key] ?? match);
+  return body.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key: string) => (tags as Record<string, string | undefined>)[key] ?? match);
 }
 
 // ---------- Credentials & sessions ----------

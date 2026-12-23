@@ -327,6 +327,7 @@ export async function mergeLeads(survivorId: string, absorbedId: string, actor: 
   await db.batch([
     db.prepare("UPDATE tasks SET lead_id = ? WHERE lead_id = ?").bind(survivorId, absorbedId),
     db.prepare("UPDATE lead_activities SET lead_id = ? WHERE lead_id = ?").bind(survivorId, absorbedId),
+    db.prepare("UPDATE contact_log SET lead_id = ? WHERE lead_id = ?").bind(survivorId, absorbedId),
     db.prepare("UPDATE leads SET notes = ?, customer_id = ?, updated_at = now() WHERE id = ?").bind(notes || null, customerId, survivorId),
     db.prepare("UPDATE leads SET merged_into_id = ?, updated_at = now() WHERE id = ? AND merged_into_id IS NULL").bind(survivorId, absorbedId),
   ]);

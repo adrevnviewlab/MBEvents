@@ -4,7 +4,7 @@ import { AppError } from "@/lib/errors";
 import { fileStore } from "@/lib/storage";
 
 const maxBytes = 20_000_000;
-const kinds = new Set(["contract", "event_media", "venue_photo", "vendor_photo", "guest_media"]);
+const kinds = new Set(["contract", "event_media", "venue_photo", "vendor_photo", "guest_media", "expense_receipt"]);
 
 function binary(bytes: Uint8Array): ArrayBuffer {
   const copy = new ArrayBuffer(bytes.byteLength);

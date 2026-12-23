@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { OfficeCalendarLink } from "@/components/office/office-calendar-link";
 import { api, fmtDate } from "@/components/planner/ui";
 
 type BookingStatus = "tentative" | "confirmed" | "canceled" | "completed";
@@ -385,6 +386,7 @@ export function AdminCalendar() {
             <a className="pl-btn sm" href="/admin/planner">Events</a>
           </div>
         </div>
+        <OfficeCalendarLink />
 
         <div className="of-cal-toolbar">
           <div className="of-cal-nav">

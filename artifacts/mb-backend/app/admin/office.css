@@ -3123,3 +3123,39 @@ button.of-linkish {
   }
 }
 
+
+/* Money in & out: the bar shows size, the number beside it is the value. */
+.of-money-months td {
+  min-width: 110px;
+}
+
+.of-money-bar {
+  display: block;
+  height: 8px;
+  min-width: 2px;
+  margin-bottom: 4px;
+  border-radius: 0 4px 4px 0;
+}
+
+.of-money-bar.is-in {
+  background: #0f9f6e;
+}
+
+.of-money-bar.is-out {
+  background: var(--mb-crimson);
+}
+
+.of-cal-link {
+  margin: 4px 0 10px;
+}
+
+.of-cal-link summary {
+  cursor: pointer;
+  color: var(--of-muted);
+  font-size: 13px;
+}
+
+.of-toolbar input.of-money-day {
+  width: auto;
+  flex: 0 1 170px;
+}

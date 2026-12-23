@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/components/planner/ui";
+import { ContactLog } from "@/components/office/contact-log";
 
 type Profile = {
   customer: {
@@ -10,6 +11,7 @@ type Profile = {
     name: string;
     email: string;
     phone: string;
+    birthday: string | null;
     marketingOptIn: boolean | null;
     createdAt: string;
     updatedAt: string;
@@ -136,6 +138,7 @@ export function ClientProfile({ profile: initial }: { profile: Profile }) {
   const [name, setName] = useState(initial.customer.name);
   const [email, setEmail] = useState(initial.customer.email);
   const [phone, setPhone] = useState(initial.customer.phone);
+  const [birthday, setBirthday] = useState(initial.customer.birthday ?? "");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [resetCreds, setResetCreds] = useState<{ plannerId: string; password: string } | null>(null);
@@ -147,7 +150,7 @@ export function ClientProfile({ profile: initial }: { profile: Profile }) {
     try {
       await api(`/api/admin/clients/${profile.customer.id}`, {
         method: "PATCH",
-        body: { name, email, phone },
+        body: { name, email, phone, birthday: birthday || null },
       });
       setStatus("Contact saved.");
       router.refresh();
@@ -246,6 +249,7 @@ export function ClientProfile({ profile: initial }: { profile: Profile }) {
                 <label>Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
                 <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" /></label>
                 <label>Phone<input value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+                <label>Birthday (optional)<input value={birthday} onChange={(e) => setBirthday(e.target.value)} type="date" /></label>
                 <p className="of-client-fine">
                   Marketing: {customer.marketingOptIn == null ? "Not answered" : customer.marketingOptIn ? "Opted in" : "Opted out"}
                 </p>
@@ -256,6 +260,7 @@ export function ClientProfile({ profile: initial }: { profile: Profile }) {
                 <div><dt>Name</dt><dd>{customer.name}</dd></div>
                 <div><dt>Email</dt><dd>{customer.email || "—"}</dd></div>
                 <div><dt>Phone</dt><dd>{customer.phone || "—"}</dd></div>
+                <div><dt>Birthday</dt><dd>{customer.birthday || "—"}</dd></div>
               </dl>
             )}
           </section>
@@ -455,6 +460,8 @@ export function ClientProfile({ profile: initial }: { profile: Profile }) {
             </div>
           ) : <p className="pl-empty">No planner portals linked.</p>}
         </section>
+
+        <ContactLog subject="client" id={customer.id} />
 
         {permissions.showComms ? (
           <section className="of-panel">

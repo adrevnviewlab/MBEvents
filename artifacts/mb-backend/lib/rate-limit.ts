@@ -40,6 +40,7 @@ export const limits = {
   inviteRsvp: (r: Request) => rateLimit(`invite-rsvp:${clientIp(r)}`, 30, 10 * 60),
   inviteCheckIn: (r: Request) => rateLimit(`invite-checkin:${clientIp(r)}`, 60, 10 * 60),
   inviteMedia: (r: Request) => rateLimit(`invite-media:${clientIp(r)}`, 20, 60 * 60),
+  calendarFeed: (r: Request) => rateLimit(`calendar-feed:${clientIp(r)}`, 300, 10 * 60),
   availabilityCheck: (r: Request) => rateLimit(`availability:${clientIp(r)}`, 60, 10 * 60),
 };
 

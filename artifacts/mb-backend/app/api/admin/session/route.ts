@@ -9,6 +9,7 @@ const navPermissions = [
   "customers.read",
   "users.manage",
   "staff.read",
+  "assignments.read",
   "equipment.read",
   "venues.read",
   "vendors.read",

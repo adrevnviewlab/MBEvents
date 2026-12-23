@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { documentTemplates, fillMergeTags, money, namedEventTypes, planningBlockIds, type AdminData, type PlannerData } from "@/lib/planner";
+import { documentTemplates, fillMergeTags, mergeTags, money, namedEventTypes, planningBlockIds, type AdminData, type PlannerData } from "@/lib/planner";
 import { AdminBooking } from "./calendar";
 import { EventFinance } from "./finance-admin";
 import { EventOperations } from "@/components/operations/event-operations";
@@ -886,6 +886,11 @@ function AdminDocuments({ b, setAdmin }: { b: AdminBundle; setAdmin: (a: AdminDa
   const docs = b.admin.documents;
   const [open, setOpen] = useState<string | null>(docs[0]?.id ?? null);
   const [preview, setPreview] = useState(false);
+  const [templates, setTemplates] = useState<{ title: string; body: string }[]>(documentTemplates);
+  const [templateError, setTemplateError] = useState("");
+  useEffect(() => {
+    api<{ choices: { title: string; body: string }[] }>("/api/admin/document-templates").then((r) => setTemplates(r.choices)).catch((e: Error) => setTemplateError(e.message));
+  }, []);
   const doc = docs.find((d) => d.id === open);
   const update = (patch: Partial<AdminData["documents"][number]>) => setAdmin({ ...b.admin, documents: docs.map((d) => (d.id === open ? { ...d, ...patch } : d)) });
   const create = (title: string, body: string) => {
@@ -894,9 +899,11 @@ function AdminDocuments({ b, setAdmin }: { b: AdminBundle; setAdmin: (a: AdminDa
     setOpen(next.id);
   };
   return (
-    <Section eyebrow="Documents" title="Contracts, invoices & letters" intro="Merge tags: {{client_name}} {{event_type}} {{event_date}} {{start_time}} {{end_time}} {{venue}} {{guest_count}} {{package}} {{line_items}} {{total}} {{paid}} {{balance}} {{today}}">
+    <Section eyebrow="Documents" title="Contracts, invoices & letters" intro={`Merge tags: ${mergeTags.map((tag) => `{{${tag}}}`).join(" ")}`}>
+      <p className="pl-intro">Change the wording of these for every new event in <a href="/admin/settings#documents">Settings, Contracts &amp; letters</a>.</p>
+      {templateError && <p className="pl-warn">Your own templates did not load, so these are the built-in ones. {templateError}</p>}
       <div className="pl-add">
-        {documentTemplates.map((t) => <button key={t.title} className="pl-btn ghost" onClick={() => create(t.title, t.body)}>New {t.title}</button>)}
+        {templates.map((t) => <button key={t.title} className="pl-btn ghost" onClick={() => create(t.title, t.body)}>New {t.title}</button>)}
         <button className="pl-btn ghost" onClick={() => create("Untitled document", "")}>Blank document</button>
       </div>
       <div className="pl-doclist" style={{ marginTop: 14 }}>

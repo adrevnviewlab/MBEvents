@@ -6,6 +6,7 @@ import { listStages } from "@/lib/crm";
 import { StaffManager } from "@/components/admin-auth";
 import { LeadStagesEditor } from "@/components/lead-stages-editor";
 import { BusinessSettingsPanel } from "@/components/office/business-settings";
+import { DocumentTemplatesPanel } from "@/components/office/document-templates";
 import { AuditLogPanel, IntegrationStatusPanel, MfaSetupPanel } from "@/components/office/settings-extras";
 import { TemplatesPanel } from "@/components/planner/admin";
 import { CatalogPanel } from "@/components/planner/finance-admin";
@@ -44,6 +45,7 @@ export default async function SettingsPage() {
           <a className="pl-btn ghost" href="#company">Company</a>
           <a className="pl-btn ghost" href="#integrations">Integrations</a>
           <a className="pl-btn ghost" href="#mfa">MFA</a>
+          <a className="pl-btn ghost" href="#documents">Contracts & letters</a>
           <a className="pl-btn ghost" href="#audit">Audit</a>
           <a className="pl-btn ghost" href="/admin/staff">Staff roster</a>
         </nav>
@@ -58,6 +60,7 @@ export default async function SettingsPage() {
         {manage && stages.length > 0 && (
           <LeadStagesEditor key={stages.map((stage) => `${stage.key}:${stage.label}:${stage.position}:${stage.active}`).join("|")} stages={stages} />
         )}
+        <DocumentTemplatesPanel />
         <TemplatesPanel />
         <CatalogPanel />
       </div>
