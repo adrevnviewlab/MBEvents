@@ -109,7 +109,6 @@ check(
 const job = await invites.scheduleMessage(eventId, {
   channel: "email",
   kind: "reminder",
-  to: email,
   subject: "See you there",
   body: "The host wrote this.",
   nextAttemptAt: new Date(Date.now() - 60_000).toISOString(),
@@ -118,12 +117,53 @@ const job = await invites.scheduleMessage(eventId, {
 const sms = await invites.scheduleMessage(eventId, {
   channel: "sms",
   kind: "invite",
-  to: phone,
   subject: "Invite",
   body: "The host wrote this too.",
   nextAttemptAt: new Date(Date.now() - 60_000).toISOString(),
+  guestId: created.id,
 });
+const queued = await db.prepare("SELECT to_address FROM message_jobs WHERE id = ?").bind(job.id).first<{ to_address: string }>();
+check("message address comes from the guest record", queued?.to_address === email, JSON.stringify(queued));
+
+const later = new Date(Date.now() + 86_400_000).toISOString();
+check(
+  "message without a guest is rejected",
+  await throws(() => invites.scheduleMessage(eventId, { channel: "email", kind: "invite", subject: "Hi", body: "Spam", nextAttemptAt: later })),
+);
+const typed = await invites.scheduleMessage(eventId, { channel: "email", kind: "invite", to: "stranger@example.net", subject: "Hi", body: "Typed address", nextAttemptAt: later, guestId: created.id });
+const typedRow = await db.prepare("SELECT to_address FROM message_jobs WHERE id = ?").bind(typed.id).first<{ to_address: string }>();
+check("a typed-in address is ignored", typedRow?.to_address === email, JSON.stringify(typedRow));
+const strangerEvent = crypto.randomUUID();
+await createEventRecord({ id: strangerEvent, customerId, name: "Stranger", eventType: "Party", eventDate: "2030-08-01" });
+check(
+  "a guest from another event cannot be messaged",
+  await throws(() => invites.scheduleMessage(strangerEvent, { channel: "email", kind: "invite", subject: "Hi", body: "Cross event", nextAttemptAt: later, guestId: created.id })),
+);
+const kid = await invites.addGuest(eventId, { name: "Kid", email: "kid@example.com", isMinor: true }, "https://mb.example");
+check(
+  "a guest marked as a minor cannot be messaged",
+  await throws(() => invites.scheduleMessage(eventId, { channel: "email", kind: "invite", subject: "Hi", body: "Minor", nextAttemptAt: later, guestId: kid.id })),
+);
+const kidJobs = await db.prepare("SELECT COUNT(*)::int AS count FROM message_jobs WHERE guest_id = ? OR to_address = 'kid@example.com'").bind(kid.id).first<{ count: number }>();
+check("no automatic RSVP reminder is queued for a minor", kidJobs?.count === 0, JSON.stringify(kidJobs));
+const noEmail = await invites.addGuest(eventId, { name: "No Email", phone: "555-0123" }, "https://mb.example");
+check(
+  "a guest with no saved email cannot be emailed",
+  await throws(() => invites.scheduleMessage(eventId, { channel: "email", kind: "invite", subject: "Hi", body: "No email", nextAttemptAt: later, guestId: noEmail.id })),
+);
+for (let i = 0; i < 2; i++) await invites.scheduleMessage(eventId, { channel: "email", kind: "reminder", subject: `Cap ${i}`, body: "Cap", nextAttemptAt: later, guestId: created.id });
+check(
+  "one guest is capped at 5 host messages a day",
+  await throws(() => invites.scheduleMessage(eventId, { channel: "email", kind: "reminder", subject: "Too many", body: "Cap", nextAttemptAt: later, guestId: created.id })),
+);
+const legacy = crypto.randomUUID();
+await db
+  .prepare("INSERT INTO message_jobs (id, event_id, guest_id, channel, kind, status, attempt_count, next_attempt_at, to_address, subject, body) VALUES (?, ?, NULL, 'email', 'invite', 'pending', 0, now() - interval '1 minute', 'stranger@example.net', 'Old', 'Old job')")
+  .bind(legacy, eventId)
+  .run();
 await invites.runDueMessageJobs(eventId);
+const legacyRow = await db.prepare("SELECT status, last_error FROM message_jobs WHERE id = ?").bind(legacy).first<{ status: string; last_error: string }>();
+check("an older job with a typed-in address and no guest is not sent", legacyRow?.status !== "sent" && legacyRow?.last_error === "Guest not found.", JSON.stringify(legacyRow));
 const emailJob = await db.prepare("SELECT status, attempt_count, sent_at, last_error FROM message_jobs WHERE id = ?").bind(job.id).first<{ status: string; attempt_count: number; sent_at: string | null; last_error: string }>();
 const smsJob = await db.prepare("SELECT status, last_error, sent_at FROM message_jobs WHERE id = ?").bind(sms.id).first<{ status: string; last_error: string; sent_at: string | null }>();
 check(

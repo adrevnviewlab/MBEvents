@@ -90,7 +90,7 @@ export function InviteManager({ eventId, expected }: { eventId?: string; expecte
   const [draft, setDraft] = useState<Invitation | null>(null);
   const [question, setQuestion] = useState("");
   const [deadline, setDeadline] = useState("");
-  const [job, setJob] = useState({ channel: "email", kind: "reminder", to: "", subject: "", body: "", when: "" });
+  const [job, setJob] = useState({ channel: "email", kind: "reminder", guestId: "", subject: "", body: "", when: "" });
   const [tab, setTab] = useState<Tab>("guests");
   const [q, setQ] = useState("");
   const [rsvpFilter, setRsvpFilter] = useState<RsvpFilter>("all");
@@ -613,8 +613,8 @@ export function InviteManager({ eventId, expected }: { eventId?: string; expecte
             <form className="pl-card pl-form no-print" onSubmit={async (event) => {
               event.preventDefault();
               try {
-                await api(`${base}/jobs`, { body: { channel: job.channel, kind: job.kind, to: job.to, subject: job.subject, body: job.body, nextAttemptAt: job.when ? new Date(job.when).toISOString() : "" } });
-                setJob({ channel: "email", kind: "reminder", to: "", subject: "", body: "", when: "" });
+                await api(`${base}/jobs`, { body: { channel: job.channel, kind: job.kind, guestId: job.guestId, subject: job.subject, body: job.body, nextAttemptAt: job.when ? new Date(job.when).toISOString() : "" } });
+                setJob({ channel: "email", kind: "reminder", guestId: "", subject: "", body: "", when: "" });
                 await load();
               } catch (err) {
                 alert((err as Error).message);
@@ -635,16 +635,17 @@ export function InviteManager({ eventId, expected }: { eventId?: string; expecte
                 </select>
               </label>
               <label className="pl-field"><span>Guest</span>
-                <select value="" onChange={(event) => {
-                  const guest = guests.find((item) => item.id === event.target.value);
-                  if (!guest || guest.isMinor) return setJob({ ...job, to: "" });
-                  setJob({ ...job, to: job.channel === "sms" ? guest.phone || "" : guest.email || "" });
-                }}>
-                  <option value="">Type an address</option>
+                <select required value={job.guestId} onChange={(event) => setJob({ ...job, guestId: event.target.value })}>
+                  <option value="">Choose a guest</option>
                   {guests.filter((guest) => !guest.isMinor).map((guest) => <option key={guest.id} value={guest.id}>{guest.name}</option>)}
                 </select>
               </label>
-              <label className="pl-field"><span>To</span><input value={job.to} onChange={(event) => setJob({ ...job, to: event.target.value })} /></label>
+              <p className="pl-field"><span>To</span><small>{(() => {
+                const guest = guests.find((item) => item.id === job.guestId);
+                if (!guest) return "Messages go only to guests on this list.";
+                const address = job.channel === "sms" ? guest.phone : guest.email;
+                return address || (job.channel === "sms" ? "No phone saved for this guest." : "No email saved for this guest.");
+              })()}</small></p>
               <label className="pl-field"><span>Subject</span><input value={job.subject} onChange={(event) => setJob({ ...job, subject: event.target.value })} /></label>
               <label className="pl-field wide"><span>Message</span><textarea rows={3} value={job.body} onChange={(event) => setJob({ ...job, body: event.target.value })} /></label>
               <label className="pl-field"><span>When</span><input type="datetime-local" value={job.when} onChange={(event) => setJob({ ...job, when: event.target.value })} /></label>

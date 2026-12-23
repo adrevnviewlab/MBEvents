@@ -154,15 +154,20 @@ const rsvpSchema = z.object({
   phone: z.string().max(40).optional(),
 });
 
+// Host messages go only to a guest saved on this event. The address is read from that guest,
+// never from the request, so the invite tool cannot be used to email or text strangers.
 const messageSchema = z.object({
   channel: z.enum(["email", "sms"]),
   kind: z.enum(["invite", "reminder"]),
-  to: z.string().trim().min(1).max(200),
   subject: z.string().trim().min(1).max(200),
   body: z.string().trim().min(1).max(4000),
   nextAttemptAt: z.string().min(4).max(40),
-  guestId: z.string().uuid().nullable().optional(),
+  guestId: z.string({ required_error: "Choose a guest to send this to." }).uuid("Choose a guest to send this to."),
 });
+
+// Caps on host-scheduled messages in any 24 hours.
+const GUEST_MESSAGES_PER_DAY = 5;
+const EVENT_MESSAGES_PER_DAY = 300;
 
 function flag(value: unknown) {
   return value === true || value === 1 || value === "t" || value === "true";
@@ -440,7 +445,8 @@ export async function addGuest(eventId: string, input: unknown, origin = "") {
     )
     .bind(id, eventId, guest.name, guest.email, guest.phone, partySize, tableLabel, tableId, await sha256(token), await sha256(checkInCode), guest.isMinor)
     .run();
-  if (guest.email?.includes("@")) {
+  // No automatic reminders to guests marked as minors (the same rule as the host message form).
+  if (guest.email?.includes("@") && !guest.isMinor) {
     const { scheduleRsvpReminder } = await import("@/lib/communications");
     await scheduleRsvpReminder({ guestId: id, eventId }).catch(() => undefined);
   }
@@ -837,19 +843,37 @@ export async function scheduleMessage(eventId: string, input: unknown) {
   const body = parseInput(messageSchema, input);
   if (Number.isNaN(Date.parse(body.nextAttemptAt))) throw new AppError("Choose when to send this.", 400);
   await ensureInvitation(eventId);
-  if (body.guestId) {
-    const guest = await db().prepare("SELECT id FROM guests WHERE id = ? AND event_id = ?").bind(body.guestId, eventId).first<{ id: string }>();
-    if (!guest) throw new AppError("Guest not found.", 404);
-  }
+  const to = await guestAddress(eventId, body.guestId, body.channel);
+  const sent = await db()
+    .prepare(
+      `SELECT COUNT(*)::int AS event_count, COUNT(*) FILTER (WHERE guest_id = ?)::int AS guest_count
+       FROM message_jobs WHERE event_id = ? AND template_id IS NULL AND created_at > now() - interval '1 day'`,
+    )
+    .bind(body.guestId, eventId)
+    .first<{ event_count: number; guest_count: number }>();
+  if (Number(sent?.guest_count ?? 0) >= GUEST_MESSAGES_PER_DAY) throw new AppError(`This guest already has ${GUEST_MESSAGES_PER_DAY} messages today. Try again tomorrow.`, 429);
+  if (Number(sent?.event_count ?? 0) >= EVENT_MESSAGES_PER_DAY) throw new AppError(`This event has reached ${EVENT_MESSAGES_PER_DAY} messages today. Ask MB Events if you need more.`, 429);
   const id = crypto.randomUUID();
   await db()
     .prepare(
       `INSERT INTO message_jobs (id, event_id, guest_id, channel, kind, status, attempt_count, next_attempt_at, to_address, subject, body)
        VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?, ?)`,
     )
-    .bind(id, eventId, body.guestId ?? null, body.channel, body.kind, new Date(body.nextAttemptAt).toISOString(), body.to, body.subject, body.body)
+    .bind(id, eventId, body.guestId, body.channel, body.kind, new Date(body.nextAttemptAt).toISOString(), to, body.subject, body.body)
     .run();
   return { id };
+}
+
+// The saved email or phone of a non-minor guest on this event, or an error the host can act on.
+async function guestAddress(eventId: string, guestId: string | null, channel: string) {
+  const guest = guestId
+    ? await db().prepare("SELECT email, phone, is_minor FROM guests WHERE id = ? AND event_id = ?").bind(guestId, eventId).first<{ email: string; phone: string; is_minor: GuestRow["is_minor"] }>()
+    : null;
+  if (!guest) throw new AppError("Guest not found.", 404);
+  if (flag(guest.is_minor)) throw new AppError("Messages are not sent to guests marked as minors.", 400);
+  const to = (channel === "sms" ? guest.phone : guest.email).trim();
+  if (channel === "sms" ? !to : !to.includes("@")) throw new AppError(channel === "sms" ? "This guest has no phone number saved." : "This guest has no email saved.", 400);
+  return to;
 }
 
 function smsConfigured() {
@@ -909,16 +933,19 @@ export async function runDueMessageJobs(eventId?: string) {
         `UPDATE message_jobs
          SET attempt_count = attempt_count + 1, next_attempt_at = now() + interval '5 minutes'
          WHERE id = ? AND status = 'pending' AND next_attempt_at <= now()
-         RETURNING id, attempt_count, channel, to_address, subject, body, event_id`,
+         RETURNING id, attempt_count, channel, to_address, subject, body, event_id, guest_id, template_id`,
       )
       .bind(job.id)
-      .first<{ id: string; attempt_count: number; channel: string; to_address: string; subject: string; body: string; event_id: string }>();
+      .first<{ id: string; attempt_count: number; channel: string; to_address: string; subject: string; body: string; event_id: string; guest_id: string | null; template_id: string | null }>();
     if (!claimed) continue;
     let result: { ok: boolean; error: string };
     try {
-      result = await deliver(claimed);
-    } catch {
-      result = { ok: false, error: claimed.channel === "sms" ? "SMS is not configured" : "Email send failed" };
+      // Host messages are re-addressed from the guest record at send time, so an older job
+      // saved with a typed-in address cannot reach anyone outside the guest list.
+      const target = claimed.template_id ? claimed : { ...claimed, to_address: await guestAddress(claimed.event_id, claimed.guest_id, claimed.channel) };
+      result = await deliver(target);
+    } catch (error) {
+      result = { ok: false, error: error instanceof AppError ? error.message : claimed.channel === "sms" ? "SMS is not configured" : "Email send failed" };
     }
     if (result.ok) {
       await db().prepare("UPDATE message_jobs SET status = 'sent', sent_at = now(), last_error = '' WHERE id = ? AND status = 'pending'").bind(job.id).run();
