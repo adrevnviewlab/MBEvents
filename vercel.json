@@ -3,6 +3,20 @@
   "framework": "vite",
   "buildCommand": "pnpm --filter @workspace/mb-events run build",
   "outputDirectory": "artifacts/mb-events/dist/public",
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/about-us", "destination": "/about", "permanent": true },
+    { "source": "/package", "destination": "/packages", "permanent": true },
+    { "source": "/dj-packages", "destination": "/packages", "permanent": true },
+    { "source": "/photobooths", "destination": "/photo-booths", "permanent": true },
+    { "source": "/photos", "destination": "/gallery", "permanent": true },
+    { "source": "/photos2", "destination": "/gallery", "permanent": true },
+    { "source": "/portfolio", "destination": "/gallery", "permanent": true },
+    { "source": "/data-privacy-policy", "destination": "/privacy", "permanent": true },
+    { "source": "/stories/:path*", "destination": "/reviews", "permanent": true },
+    { "source": "/location/:path*", "destination": "/areas", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://mb-events-api-server.vercel.app/api/:path*" },
     { "source": "/admin", "destination": "https://mb-events-api-server.vercel.app/admin" },
@@ -13,8 +27,7 @@
     { "source": "/invite/:path*", "destination": "https://mb-events-api-server.vercel.app/invite/:path*" },
     { "source": "/staff", "destination": "https://mb-events-api-server.vercel.app/staff" },
     { "source": "/staff/:path*", "destination": "https://mb-events-api-server.vercel.app/staff/:path*" },
-    { "source": "/_next/:path*", "destination": "https://mb-events-api-server.vercel.app/_next/:path*" },
-    { "source": "/:path*", "destination": "/index.html" }
+    { "source": "/_next/:path*", "destination": "https://mb-events-api-server.vercel.app/_next/:path*" }
   ],
   "headers": [
     {
@@ -24,6 +37,12 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/media/real/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000" }
       ]
     }
   ]

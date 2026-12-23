@@ -50,7 +50,7 @@ test.describe("office and portals", () => {
     if (await login.isVisible()) {
       await page.getByLabel("Event code").fill("MB-NOPE");
       await page.getByRole("button", { name: "Sign in" }).click();
-      await expect(page.getByRole("alert")).toContainText(/doesn.t match|don.t match|Enter your event code/);
+      await expect(page.locator('p[role="alert"]')).toContainText(/doesn.t match|don.t match|Enter your event code/);
       return;
     }
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -66,7 +66,7 @@ test.describe("office and portals", () => {
     if (await code.isVisible()) {
       await code.fill("G-NOPE");
       await page.getByRole("button", { name: "Continue" }).click();
-      await expect(page.getByRole("alert")).toContainText(/doesn.t match|don.t match|Enter the guest code/);
+      await expect(page.locator('p[role="alert"]')).toContainText(/doesn.t match|don.t match|Enter the guest code/);
       return;
     }
     await expect(page.getByRole("heading", { name: "Request a song" })).toBeVisible();

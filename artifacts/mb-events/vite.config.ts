@@ -15,18 +15,30 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH ?? '/';
 
-export default defineConfig({
+// Vercel fills this in with the project's live domain, so links and previews
+// follow along when mbeventsny.com is pointed here.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : 'https://www.mbeventsny.com';
+
+export default defineConfig(async ({ isSsrBuild }) => ({
   base: basePath,
+  define: { __SITE_URL__: JSON.stringify(siteUrl) },
   plugins: [
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
     {
-      name: 'omit-media-source-dumps',
+      // Older stock photos and clips stay in the repo but are not published.
+      name: 'publish-only-real-media',
       closeBundle() {
-        const mediaOut = path.resolve(import.meta.dirname, 'dist/public/media');
-        for (const dir of ['_img_src', '_4k_src', '_preview_check']) {
-          fs.rmSync(path.join(mediaOut, dir), { recursive: true, force: true });
+        if (isSsrBuild) return;
+        const out = path.resolve(import.meta.dirname, 'dist/public');
+        const keep: Record<string, string[]> = { media: ['real'], assets: ['mb-events-logo.png'] };
+        for (const [dir, names] of Object.entries(keep)) {
+          for (const name of fs.readdirSync(path.resolve(import.meta.dirname, 'public', dir))) {
+            if (!names.includes(name)) fs.rmSync(path.join(out, dir, name), { recursive: true, force: true });
+          }
         }
       },
     },
@@ -58,8 +70,9 @@ export default defineConfig({
   },
   root: path.resolve(import.meta.dirname),
   build: {
-    outDir: path.resolve(import.meta.dirname, 'dist/public'),
+    outDir: path.resolve(import.meta.dirname, isSsrBuild ? 'dist/server' : 'dist/public'),
     emptyOutDir: true,
+    copyPublicDir: !isSsrBuild,
   },
   server: {
     port,
@@ -86,4 +99,4 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: true,
   },
-});
+}));

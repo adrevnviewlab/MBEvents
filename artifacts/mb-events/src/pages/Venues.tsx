@@ -1,115 +1,91 @@
-import { useEffect, useState } from 'react';
-import { M } from '@/lib/content';
-import { Button, SectionEyebrow } from '@/components/site/ui';
-import { PageHero, SiteShell, useSiteFunnels } from '@/components/site/Layout';
-import { usePageMeta } from '@/lib/seo';
+import { affiliates } from '@/lib/content';
+import type { PhotoName } from '@/lib/photos';
+import { useDirectory } from '@/lib/directory';
+import { FinalCta, Photo, sectionClass } from '@/components/site/blocks';
+import { PageHero } from '@/components/site/Layout';
+import { SpringCard } from '@/components/site/motion';
+import { useSiteFunnels } from '@/components/site/site-funnels';
+import { Button, TextLink } from '@/components/site/ui';
 
-type LiveVenue = {
-  id: string;
-  name: string;
-  description: string;
-  capacity: string;
-  area: string;
-  serviceArea: string;
-  mbProduction: boolean;
-  photos: { url: string }[];
-};
+const home = affiliates[0];
 
-function Inner() {
-  const { openBuilder, openVenue } = useSiteFunnels();
-  const [live, setLive] = useState<LiveVenue[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  usePageMeta({
-    title: 'Venues',
-    description: 'Published venues from the MB Events directory. Availability is checked against the real calendar — an inquiry does not hold a date.',
-    path: '/venues',
-    image: '/media/uplighting-ballroom.jpg',
-  });
-  useEffect(() => {
-    let gone = false;
-    fetch('/api/venues')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: { venues?: LiveVenue[] } | null) => {
-        if (gone) return;
-        setLive(Array.isArray(body?.venues) ? body.venues : []);
-      })
-      .catch(() => {
-        if (!gone) {
-          setLive([]);
-          setFailed(true);
-        }
-      });
-    return () => { gone = true; };
-  }, []);
-  return (
-    <main>
-      <PageHero
-        eyebrow="Venues"
-        title={
-          <>
-            Rooms we know
-            <br />
-            <em className="text-[var(--mb-champagne)]">by heart.</em>
-          </>
-        }
-        subtitle="Only published venues appear here. Browse, then request info — we’ll help match capacity, vibe, and date. Listing a room does not reserve it."
-        image={`${M}uplighting-ballroom.jpg`}
-      >
-        <Button onClick={openVenue} variant="red" testId="button-venues-page-finder">
-          Open venue finder
-        </Button>
-      </PageHero>
-      <section className="bg-[var(--mb-charcoal)] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <SectionEyebrow>Directory</SectionEyebrow>
-          <h2 className="mt-4 font-display text-4xl text-[var(--mb-ivory)] sm:text-5xl">Browse & request</h2>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {live === null && <p className="text-sm text-[var(--mb-muted)]">Loading venues…</p>}
-            {live && live.length === 0 && (
-              <div className="col-span-full max-w-lg border border-dashed border-[var(--mb-line)] p-8 text-[var(--mb-ivory)]">
-                <p className="font-display text-2xl">No published venues yet</p>
-                <p className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">
-                  {failed
-                    ? 'We could not load the directory. Tell us your date and guest count and we’ll help match a room.'
-                    : 'Tell us your date and guest count — we’ll help match a room from spaces we know.'}
-                </p>
-                <Button onClick={() => openBuilder({ source: 'venue_finder', note: 'Looking for a venue' })} variant="ghost" testId="button-venues-empty" className="mt-6">
-                  Request venue help
-                </Button>
-              </div>
-            )}
-            {live?.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => openBuilder({ source: 'venue_finder', venueName: v.name, venueId: v.id })}
-                className="group relative min-h-[320px] overflow-hidden bg-[var(--mb-ink)] text-left"
-              >
-                {v.photos[0] && <img src={v.photos[0].url} alt={v.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />}
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/40 to-transparent" />
-                <div className="relative flex h-full flex-col justify-end p-6 text-[var(--mb-ivory)]">
-                  <p className="font-mono text-[9px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{v.serviceArea || v.area}</p>
-                  <h3 className="mt-2 font-display text-3xl leading-tight">{v.name}</h3>
-                  {v.capacity && <p className="mt-2 text-xs text-white/70">{v.capacity} guests</p>}
-                  {v.description && <p className="mt-1 text-xs text-white/50">{v.description}</p>}
-                  {v.mbProduction && <p className="mt-2 font-mono text-[9px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">MB production</p>}
-                  <span className="mt-4 text-[10px] font-extrabold uppercase tracking-[.14em] text-[var(--mb-champagne)] opacity-0 transition-opacity group-hover:opacity-100">
-                    Request this venue →
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
-  );
-}
+const rooms: { photo: PhotoName; caption: string; alt: string }[] = [
+  { photo: 'ballroom-red', caption: 'In a ballroom', alt: 'Red-lit ballroom with a light pattern across the dance floor' },
+  { photo: 'led-floor-tent', caption: 'Under a tent', alt: 'LED dance floor under a white tent with chairs around it' },
+  { photo: 'led-floor-patio', caption: 'On a patio', alt: 'LED dance floor on a brick patio' },
+];
 
 export function VenuesPage() {
+  const { openBuilder } = useSiteFunnels();
+  const live = useDirectory('venues');
+  const needVenue = () => openBuilder({ source: 'venue_finder', note: 'Looking for a venue' });
   return (
-    <SiteShell solidHeader>
-      <Inner />
-    </SiteShell>
+    <>
+      <PageHero
+        eyebrow="Venues"
+        title="Have a room?"
+        accent="Need a room?"
+        subtitle="We set up in ballrooms, restaurants, tents, and backyards. If you’re still looking, tell us your date and guest count and we’ll help."
+        photo="chandelier-setup"
+        photoAlt="White light-up DJ booth and curved steps under a crystal chandelier"
+      >
+        <Button onClick={needVenue} variant="red" testId="button-venues-page-finder">
+          Help me find a venue
+        </Button>
+      </PageHero>
+      <section className={`mb-band-soft ${sectionClass}`}>
+        <div className="mx-auto max-w-7xl">
+          <h2 className="font-display text-4xl sm:text-5xl">Rooms we’ve set up</h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-4">
+            {rooms.map((room) => (
+              <figure key={room.photo}>
+                <Photo name={room.photo} alt={room.alt} sizes="(min-width: 640px) 31vw, 92vw" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                <figcaption className="mt-3 text-base font-bold">{room.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mt-16 grid gap-6 rounded-2xl border border-[var(--mb-line-strong)] p-6 sm:p-9 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div>
+              <p className="text-base font-bold text-[var(--mb-champagne)]">Our venue affiliate</p>
+              <h2 className="mt-2 font-display text-4xl leading-none sm:text-5xl">{home.name}</h2>
+              <p className="mt-4 text-lg leading-8 text-[var(--mb-ivory-soft)]">{home.area}</p>
+            </div>
+            <div>
+              <p className="text-lg leading-8 text-[var(--mb-muted)]">{home.text} Book the room with them and the entertainment with us.</p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2">
+                <Button onClick={() => openBuilder({ source: 'venue_finder', venueName: 'Rocco Anthony’s, East Rockaway' })} variant="outline" testId="button-venue-rocco">
+                  Plan my event here
+                </Button>
+                {home.href && <TextLink href={home.href}>{home.linkLabel}</TextLink>}
+              </div>
+            </div>
+          </div>
+          {live.length > 0 && (
+            <div className="mt-20">
+              <h2 className="font-display text-4xl sm:text-5xl">More rooms</h2>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {live.map((venue) => (
+                  <SpringCard
+                    key={venue.id}
+                    label={`Plan my event at ${venue.name}`}
+                    onClick={() => openBuilder({ source: 'venue_finder', venueName: venue.name, venueId: venue.id })}
+                    className="overflow-hidden"
+                  >
+                    {venue.photos[0] && <img src={venue.photos[0].url} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />}
+                    <div className="p-5">
+                      <h3 className="font-display text-3xl leading-tight">{venue.name}</h3>
+                      <p className="mt-1 text-[15px] text-[var(--mb-champagne)]">{venue.serviceArea || venue.area}</p>
+                      {venue.capacity && <p className="mt-2 text-[15px] text-[var(--mb-muted)]">{venue.capacity} guests</p>}
+                      {venue.description && <p className="mt-2 text-[15px] leading-6 text-[var(--mb-muted)]">{venue.description}</p>}
+                    </div>
+                  </SpringCard>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+      <FinalCta testPrefix="venues-final" />
+    </>
   );
 }

@@ -1,64 +1,87 @@
+import { ArrowRight, CalendarDays, Phone } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'wouter';
-import { ArrowRight, CalendarDays, MoveRight, Pin } from 'lucide-react';
-import { brand, eventTypes, experiences, galleryItems, reviews, serviceCategories, type EventTypeValue } from '@/lib/content';
-import { Button, SectionEyebrow } from '@/components/site/ui';
-import { SiteShell, useSiteFunnels } from '@/components/site/Layout';
-import { SpringCard, Reveal, RevealGroup, revealItem } from '@/components/site/motion';
-import { motion } from 'framer-motion';
-import { localBusinessJsonLd, usePageMeta } from '@/lib/seo';
+import { R, brand, eventTypes, experiences, gallery, serviceCategories } from '@/lib/content';
+import type { PhotoName } from '@/lib/photos';
+import {
+  Awards,
+  FinalCta,
+  PackageCards,
+  Photo,
+  ReviewQuote,
+  SectionHeading,
+  VideoTestimonials,
+  sectionClass,
+} from '@/components/site/blocks';
+import { Reveal, RevealGroup, RevealItem, SpringCard } from '@/components/site/motion';
+import { useSiteFunnels } from '@/components/site/site-funnels';
+import { Button, LinkButton, TextLink } from '@/components/site/ui';
+
+/** Wide photo for computers, tall photo for phones. */
+const heroSlides = [
+  { wide: 'hero-crowd', tall: 'hero-cloud' },
+  { wide: 'hero-red', tall: 'hero-stage' },
+  { wide: 'hero-chandelier', tall: 'hero-screen' },
+];
+
+function HeroPhotos() {
+  // The first photo loads with the page. The others wait until it is ready.
+  const [rest, setRest] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setTimeout(() => setRest(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      {heroSlides.slice(0, rest ? 3 : 1).map((slide, i) => (
+        <picture key={slide.wide} className={`absolute inset-0 ${i ? `hero-slide-${i + 1}` : ''}`}>
+          <source media="(max-aspect-ratio: 1/1)" srcSet={`${R}${slide.tall}.webp`} />
+          <img src={`${R}${slide.wide}.webp`} alt="" fetchPriority={i ? 'low' : 'high'} className="h-full w-full object-cover" />
+        </picture>
+      ))}
+      <div className="hero-veil absolute inset-0" />
+    </div>
+  );
+}
 
 function Hero() {
-  const { openBuilder, openDate, openVenue } = useSiteFunnels();
+  const { openBuilder, openDate } = useSiteFunnels();
   return (
-    <section className="relative min-h-[100svh] mb-band text-[var(--mb-ivory)]">
-      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <video
-          className="animate-soft-zoom absolute inset-0 h-full w-full scale-[1.02] object-cover [filter:saturate(1.08)_contrast(1.04)_brightness(1.03)]"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster={`${import.meta.env.BASE_URL}media/hero-collage-poster.jpg`}
-        >
-          <source src={`${import.meta.env.BASE_URL}media/hero-collage.mp4`} type="video/mp4" />
-        </video>
-        <div className="mb-veil absolute inset-0" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--mb-ink)]/25 via-transparent to-[var(--mb-ink)]/55" />
-      </div>
-      <div className="relative mx-auto flex min-h-[100svh] max-w-7xl items-end px-5 pb-16 pt-40 sm:px-8 sm:pb-24 lg:px-12">
+    <section className="relative min-h-[100svh] text-[var(--mb-ivory)]">
+      <HeroPhotos />
+      <div className="relative mx-auto flex min-h-[100svh] max-w-[86rem] items-end px-5 pb-28 pt-32 sm:px-8 sm:pb-28 lg:px-12 xl:pb-20">
         <div className="max-w-3xl animate-rise">
-          <SectionEyebrow>Entertainment & production · Long Island</SectionEyebrow>
-          <h1 className="mt-5 max-w-3xl font-display text-[clamp(3.4rem,9vw,7.5rem)] leading-[.86] tracking-[-.04em] text-balance uppercase">
+          <p className="text-sm font-bold text-[var(--mb-ivory)] sm:text-base">Long Island DJ, lighting & event production</p>
+          <h1 className="mt-4 font-display text-[clamp(3.6rem,9vw,7.5rem)] leading-[.88] tracking-[-.03em]">
             Your event
             <br />
-            <em className="normal-case text-[var(--mb-champagne)]">starts here.</em>
+            <em className="text-[var(--mb-champagne)]">starts here.</em>
           </h1>
-          <p className="mt-6 max-w-md text-sm leading-7 text-[var(--mb-ivory-soft)]">
-            DJ, lighting, and production for weddings, Sweet 16s, and every night that has to feel unforgettable.
+          <p className="mt-6 max-w-lg text-lg leading-8 text-[var(--mb-ivory)]">
+            DJ, MC, lighting, LED dance floors, and photo booths for weddings, Sweet 16s, mitzvahs, and parties.
           </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button onClick={() => openBuilder()} variant="red" testId="button-hero-build">
               Build my event
             </Button>
             <Button onClick={openDate} variant="outline" testId="button-hero-date" showArrow={false}>
               Check my date
-              <CalendarDays size={15} />
-            </Button>
-            <Button onClick={openVenue} variant="outline" testId="button-hero-venue" showArrow={false}>
-              Find a venue
-              <Pin size={15} />
+              <CalendarDays size={15} aria-hidden />
             </Button>
           </div>
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[9px] uppercase tracking-[.16em] text-[var(--mb-ivory-soft)]">
-            <li>Licensed & insured</li>
-            <li>Wantagh, NY</li>
-            <li>Tri-State & destinations</li>
-          </ul>
-          <a href={`tel:${brand.phoneTel}`} className="mt-5 inline-block font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-ivory-soft)] hover:text-[var(--mb-champagne)]">
-            Or call {brand.phone}
-          </a>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <a href="#awards" data-testid="link-hero-awards" className="flex items-center gap-3 text-sm leading-5 hover:text-[var(--mb-champagne)]">
+              <img src={`${R}liweddings-2023.webp`} width={360} height={391} alt="" className="h-14 w-auto" />
+              <span>
+                <strong className="block">LIWeddings.com Best of</strong>
+                Six years in a row, 2018 to 2023
+              </span>
+            </a>
+            <a href={`tel:${brand.phoneTel}`} className="hidden min-h-11 items-center gap-2 text-sm font-bold hover:text-[var(--mb-champagne)] sm:inline-flex">
+              <Phone size={16} className="text-[var(--mb-champagne)]" aria-hidden />
+              {brand.phone}
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -66,22 +89,14 @@ function Hero() {
 }
 
 function Marquee() {
-  const items = [
-    ...eventTypes.map((t) => t.label),
-    'Nightclub Energy',
-    'Modern Luxury',
-    'Full Takeover',
-    'Sparklers',
-    'Uplighting',
-  ];
-  const row = [...items, ...items];
+  const items = [...eventTypes.filter((t) => t.value !== 'Other').map((t) => t.label), 'LED dance floors', 'Uplighting', 'Photo booths', '3D rooms', 'Lounge & LED bars'];
   return (
-    <div className="overflow-hidden border-y border-[var(--mb-champagne-deep)]/40 bg-[var(--mb-champagne)] py-3.5 text-[var(--mb-ink)]">
-      <div className="marquee-track flex w-max items-center gap-10 whitespace-nowrap">
-        {row.map((item, i) => (
-          <span key={`${item}-${i}`} className="flex items-center gap-10">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[.25em]">{item}</span>
-            <span aria-hidden>—</span>
+    <div className="overflow-hidden bg-[var(--mb-champagne)] py-3.5 text-[var(--mb-ink)]" aria-hidden="true">
+      <div className="marquee-track flex w-max items-center whitespace-nowrap">
+        {[...items, ...items].map((item, i) => (
+          <span key={i} className="flex items-center gap-9 pr-9 text-sm font-extrabold">
+            {item}
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--mb-ink)]/50" />
           </span>
         ))}
       </div>
@@ -89,118 +104,57 @@ function Marquee() {
   );
 }
 
-function StatsBar() {
-  const stats = [
-    ['Licensed', '& fully insured'],
-    ['Wantagh, NY', 'Home base'],
-    ['Tri-State', '+ destinations'],
-    ['By appointment', 'Consultation first'],
-  ];
-  return (
-    <section className="border-b border-[var(--mb-line)] mb-band px-5 py-10 sm:px-8 lg:px-12">
-      <RevealGroup className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4" stagger={0.08}>
-        {stats.map(([big, label]) => (
-          <motion.div key={label} variants={revealItem} className="text-center md:text-left">
-            <p className="font-display text-3xl leading-none text-[var(--mb-ivory)] sm:text-4xl">{big}</p>
-            <p className="mt-2 font-mono text-[9px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">{label}</p>
-          </motion.div>
-        ))}
-      </RevealGroup>
-    </section>
-  );
-}
-
-function HowItWorks() {
+function EventTypes() {
   const { openBuilder } = useSiteFunnels();
-  const steps = [
-    ['01', 'Tell us the night', 'Event type, date if you have it, and the feeling you want in the room.'],
-    ['02', 'Check the date', 'We look at the real calendar. An inquiry does not hold or confirm the night.'],
-    ['03', 'Design the room', 'DJ, lighting, photo, and production mapped to one clear plan.'],
-    ['04', 'The night itself', 'We run the floor. You stay in the moment.'],
-  ];
   return (
-    <section className="mb-band px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+    <section id="events" className={sectionClass}>
       <div className="mx-auto max-w-7xl">
-        <Reveal>
-          <SectionEyebrow>How a night comes together</SectionEyebrow>
-          <h2 className="mt-5 max-w-2xl font-display text-5xl leading-[.94] text-[var(--mb-ivory)] sm:text-6xl">
-            From first note
-            <br />
-            <em className="text-[var(--mb-champagne)]">to last dance.</em>
-          </h2>
-        </Reveal>
-        <RevealGroup className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
-          {steps.map(([num, title, text]) => (
-            <motion.article
-              key={num}
-              variants={revealItem}
-              className="mb-card group p-6"
+        <SectionHeading eyebrow="What are you celebrating?" title="Find your kind of" accent="night." text="Pick your event to see how we set it up, with photos from our own jobs." />
+        <div className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {eventTypes.map((type, i) => (
+            <SpringCard
+              key={type.value}
+              testId={`card-event-${i}`}
+              label={type.label}
+              {...(type.value === 'Other' ? { onClick: () => openBuilder({ selectedType: type.value }) } : { href: type.href })}
+              className={`overflow-hidden ${i === 0 ? 'col-span-2 row-span-2 min-h-[380px] lg:min-h-[560px]' : 'min-h-[210px] sm:min-h-[272px]'}`}
             >
-              <p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">{num}</p>
-              <h3 className="mt-4 font-display text-2xl text-[var(--mb-ivory)]">{title}</h3>
-              <p className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">{text}</p>
-            </motion.article>
+              <Photo
+                name={type.photo}
+                sizes={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/25 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                <h3 className={`font-display leading-tight ${i === 0 ? 'text-4xl sm:text-5xl' : 'text-xl sm:text-2xl'}`}>{type.label}</h3>
+                <p className={`mt-1 text-sm leading-5 text-white/85 ${i === 0 ? '' : 'hidden sm:block'}`}>{type.blurb}</p>
+              </div>
+            </SpringCard>
           ))}
-        </RevealGroup>
-        <Reveal className="mt-10" delay={0.12}>
-          <Button onClick={() => openBuilder()} variant="outline" testId="button-process-build">
-            Start with a conversation
-          </Button>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
 }
 
-function EventTypes() {
-  const { openBuilder } = useSiteFunnels();
+function Services() {
   return (
-    <section id="events" className="mb-band-soft px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+    <section id="services" className={`mb-band-soft ${sectionClass}`}>
       <div className="mx-auto max-w-7xl">
-        <Reveal className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
-          <div>
-            <SectionEyebrow>01 / Make it yours</SectionEyebrow>
-            <h2 className="mt-4 font-display text-5xl leading-none text-[var(--mb-ivory)] sm:text-6xl">Find your kind of night.</h2>
-          </div>
-          <p className="max-w-xs text-sm leading-6 text-[var(--mb-muted)]">Every celebration has a different pulse. Start with the one that feels most like yours.</p>
-        </Reveal>
-        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {eventTypes.map((type, i) => {
-            const dedicated = type.href !== '/services' && type.href !== '/contact';
-            const className = 'mb-card group relative block min-h-[260px] overflow-hidden text-left sm:min-h-[280px]';
-            const inner = (
-              <>
-              <img src={type.image} alt={type.label} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)]/90 via-[var(--mb-ink)]/25 to-transparent" />
-              <div className="relative z-[1] flex h-full min-h-[260px] flex-col justify-end p-5 text-[var(--mb-ivory)] sm:min-h-[280px]">
-                <span className="mb-10 font-mono text-[10px] text-[var(--mb-champagne)]">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="font-display text-2xl sm:text-3xl">{type.label}</h3>
-                <p className="mt-1 text-xs leading-5 text-white/70">{type.blurb}</p>
-                <span className="mt-4 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-[var(--mb-champagne)] opacity-0 transition-opacity group-hover:opacity-100">
-                  {dedicated ? 'See this night' : 'Start here'} <ArrowRight size={14} />
-                </span>
+        <SectionHeading eyebrow="What we bring" title="One team for the" accent="whole room." text="Book just the DJ, or the DJ, lights, floor, lounge, and photo booth together." />
+        <div className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {serviceCategories.map((cat) => (
+            <SpringCard key={cat.id} testId={`card-service-${cat.id}`} label={cat.title} href={cat.href ?? `/services#${cat.id}`} className="overflow-hidden">
+              <Photo name={cat.photo} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-[4/3] w-full object-cover" />
+              <div className="p-4 sm:p-5">
+                <h3 className="flex items-center justify-between gap-3 font-display text-xl leading-tight sm:text-2xl">
+                  {cat.title}
+                  <ArrowRight size={18} className="hidden shrink-0 text-[var(--mb-champagne)] transition-transform group-hover:translate-x-1 sm:block" aria-hidden />
+                </h3>
+                <p className="mt-2 text-sm leading-5 text-[var(--mb-muted)] sm:text-[15px] sm:leading-6">{cat.tagline}</p>
               </div>
-              </>
-            );
-            if (dedicated) {
-              return (
-                <SpringCard key={type.value} href={type.href} label={type.label} testId={`card-event-${i}`} className={className}>
-                  {inner}
-                </SpringCard>
-              );
-            }
-            return (
-              <SpringCard
-                key={type.value}
-                testId={`card-event-${i}`}
-                label={type.label}
-                onClick={() => openBuilder({ source: 'website_builder', selectedType: type.value as EventTypeValue })}
-                className={className}
-              >
-                {inner}
-              </SpringCard>
-            );
-          })}
+            </SpringCard>
+          ))}
         </div>
       </div>
     </section>
@@ -210,39 +164,24 @@ function EventTypes() {
 function Experiences() {
   const { openBuilder } = useSiteFunnels();
   return (
-    <section id="experiences" className="mb-band px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-32">
+    <section id="experiences" className={sectionClass}>
       <div className="mx-auto max-w-7xl">
-        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <div>
-            <SectionEyebrow tone="gold">02 / Experiences</SectionEyebrow>
-            <h2 className="mt-5 max-w-2xl font-display text-5xl leading-[.94] sm:text-7xl">
-              Three ways a room
-              <br />
-              <em className="text-[var(--mb-champagne)]">comes alive.</em>
-            </h2>
-          </div>
-          <div className="max-w-sm">
-            <p className="text-sm leading-7 text-[var(--mb-muted)]">Nightclub energy, modern luxury, or a full production takeover — pick the feeling, we’ll build the night.</p>
-            <Link href="/experiences" className="mt-4 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]">
-              See all experiences <MoveRight size={14} />
-            </Link>
-          </div>
-        </Reveal>
-        <div className="mt-14 grid gap-4 lg:grid-cols-3">
-          {experiences.map((exp, i) => (
-            <SpringCard key={exp.id} className={`mb-card min-h-[420px] overflow-hidden ${i === 1 ? 'lg:translate-y-8' : ''}`}>
-              <img src={exp.image} alt={exp.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/50 to-transparent" />
-              <div className="relative flex h-full flex-col justify-end p-7">
-                <p className="font-mono text-[10px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">0{i + 1}</p>
-                <h3 className="mt-3 font-display text-4xl">{exp.title}</h3>
-                <p className="mt-3 max-w-xs text-sm leading-6 text-white/75">{exp.tagline}</p>
+        <SectionHeading eyebrow="Not sure what you need?" title="Start with a" accent="feeling." text="Three setups people ask for. Pick the closest one and we’ll shape it with you." />
+        <div className="mt-12 grid gap-4 lg:grid-cols-3">
+          {experiences.map((exp) => (
+            <SpringCard key={exp.id} className="min-h-[430px] overflow-hidden">
+              <Photo name={exp.photo} sizes="(min-width: 1024px) 33vw, 100vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/45 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
+                <h3 className="font-display text-4xl">{exp.title}</h3>
+                <p className="mt-2 max-w-xs text-base leading-6 text-white/85">{exp.tagline}</p>
                 <button
+                  type="button"
                   data-testid={`button-experience-${exp.id}`}
                   onClick={() => openBuilder({ source: 'experience', experienceId: exp.id })}
-                  className="relative z-30 mt-6 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
+                  className="relative z-30 mt-3 inline-flex min-h-11 items-center gap-2 text-xs font-extrabold uppercase tracking-[.12em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
                 >
-                  Get this experience <MoveRight size={14} />
+                  Build this one <ArrowRight size={15} aria-hidden />
                 </button>
               </div>
             </SpringCard>
@@ -253,355 +192,123 @@ function Experiences() {
   );
 }
 
-function ServicesPreview() {
-  const { openBuilder } = useSiteFunnels();
-  return (
-    <section id="services" className="mb-band-soft px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-32">
-      <div className="mx-auto max-w-7xl">
-        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <div>
-            <SectionEyebrow tone="gold">03 / Services</SectionEyebrow>
-            <h2 className="mt-5 max-w-2xl font-display text-5xl leading-[.94] sm:text-6xl">
-              Six ways we
-              <br />
-              <em className="text-[var(--mb-champagne)]">shape the night.</em>
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm leading-7 text-[var(--mb-muted)]">Premium groupings — not a messy laundry list. Tap what matters; we’ll map DJ, lighting, photo, and more underneath.</p>
-        </Reveal>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {serviceCategories.map((cat, i) => (
-            <SpringCard
-              key={cat.id}
-              testId={`card-service-${cat.id}`}
-              label={cat.title}
-              onClick={() => openBuilder({ source: 'service', serviceIds: [cat.id] })}
-              className="mb-card min-h-[280px] overflow-hidden text-left"
-            >
-              <img src={cat.image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/55 to-transparent" />
-              <div className="relative flex h-full flex-col justify-end p-6">
-                <span className="font-mono text-[10px] text-[var(--mb-champagne)]">0{i + 1}</span>
-                <h3 className="mt-2 font-display text-3xl">{cat.title}</h3>
-                <p className="mt-2 text-xs leading-5 text-white/70">{cat.tagline}</p>
-                <p className="mt-3 font-mono text-[9px] uppercase tracking-[.12em] text-white/45 opacity-0 transition-opacity group-hover:opacity-100">
-                  {cat.items.slice(0, 4).join(' · ')}
-                </p>
-              </div>
-            </SpringCard>
-          ))}
-        </div>
-        <div className="mt-10">
-          <Link
-            href="/services"
-            data-testid="button-services-all"
-            className="group inline-flex items-center justify-center gap-3 border border-[var(--mb-ivory)]/45 px-5 py-3 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-ivory)] transition-all hover:border-[var(--mb-champagne)] hover:text-[var(--mb-champagne)]"
-          >
-            Explore services
-            <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+const previewPhotos: { name: PhotoName; wide?: boolean }[] = [
+  { name: 'dance-crowd', wide: true },
+  { name: 'led-robot' },
+  { name: 'love-letters' },
+  { name: 'led-floor-tent' },
+  { name: 'father-daughter' },
+  { name: 'chandelier-setup', wide: true },
+];
 
 function GalleryPreview() {
-  const preview = galleryItems.slice(0, 6);
   return (
-    <section id="gallery" className="mb-band-soft px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-32">
+    <section id="gallery" className={`mb-band-soft ${sectionClass}`}>
       <div className="mx-auto max-w-7xl">
-        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <div>
-            <SectionEyebrow>04 / In the room</SectionEyebrow>
-            <h2 className="mt-5 max-w-2xl font-display text-5xl leading-[.94] sm:text-7xl">
-              Sparkling light.
-              <br />
-              <em className="text-[var(--mb-champagne)]">Real nights.</em>
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm leading-7 text-[var(--mb-muted)]">Sparklers, lasers, haze, and a packed dance floor — mixed with recaps from real MB celebrations.</p>
-        </Reveal>
-        <div className="mt-12 columns-1 gap-4 md:columns-2 lg:columns-3">
-          {preview.map((item, i) => (
-            <SpringCard key={i} tilt={4} lift={-6} className="mb-card mb-4 break-inside-avoid overflow-hidden">
-              <div className={`relative overflow-hidden ${item.type === 'video' ? 'aspect-video' : i % 3 === 0 ? 'aspect-[3/4]' : 'aspect-[4/5]'}`}>
-                {item.type === 'video' ? (
-                  <video data-testid={`video-gallery-${i}`} className="h-full w-full object-cover" controls preload="metadata" poster={item.poster} playsInline>
-                    <source src={item.src} type="video/mp4" />
-                  </video>
-                ) : (
-                  <img src={item.src} alt={item.label} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                )}
-                <div className="pointer-events-none absolute left-4 top-4 z-10 bg-[var(--mb-champagne)] px-3 py-1 font-mono text-[9px] uppercase tracking-[.16em] text-[var(--mb-ink)]">{item.label}</div>
-              </div>
-              <figcaption className="px-5 py-4">
-                <span className="font-display text-2xl">{item.caption}</span>
-              </figcaption>
-            </SpringCard>
-          ))}
+        <SectionHeading eyebrow="Real events" title="Our rooms, our gear," accent="our guests." text="These photos are from MB Events jobs." />
+        <div className="mt-12 grid auto-rows-[170px] grid-cols-2 gap-3 sm:auto-rows-[260px] lg:grid-cols-4 lg:gap-4">
+          {previewPhotos.map(({ name, wide }) => {
+            const item = gallery.find((g) => g.photo === name);
+            return (
+              <Reveal key={name} className={`overflow-hidden rounded-2xl ${wide ? 'col-span-2' : ''}`}>
+                <Photo name={name} alt={item?.alt} sizes={wide ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'} className="h-full w-full object-cover" />
+              </Reveal>
+            );
+          })}
         </div>
-        <div className="mt-10">
-          <Link href="/gallery" className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]">
-            Full gallery <MoveRight size={14} />
-          </Link>
-        </div>
+        <LinkButton href="/gallery" testId="link-gallery-all" className="mt-8">
+          See all {gallery.length} photos
+        </LinkButton>
       </div>
     </section>
   );
 }
 
-function BeforeAfter() {
-  const [pos, setPos] = useState(58);
+function Packages() {
   return (
-    <section className="mb-band px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-32">
+    <section id="packages" className={sectionClass}>
       <div className="mx-auto max-w-7xl">
-        <Reveal>
-          <SectionEyebrow>The room, after MB</SectionEyebrow>
-          <h2 className="mt-4 max-w-xl font-display text-5xl leading-[.94] sm:text-6xl">Same ballroom. Different night.</h2>
-          <p className="mt-5 max-w-md text-sm leading-7 text-[var(--mb-muted)]">Drag to see a plain room beside MB lighting and production.</p>
-        </Reveal>
-        <div className="relative mt-10 aspect-[16/9] overflow-hidden border border-[var(--mb-line)]">
-          <img src={`${import.meta.env.BASE_URL}assets/hero-ballroom.jpg`} alt="Ballroom before production" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-            <img src={`${import.meta.env.BASE_URL}media/uplighting-ballroom.jpg`} alt="Ballroom with MB uplighting" className="h-full w-full object-cover" />
-          </div>
-          <div className="pointer-events-none absolute inset-y-0 w-px bg-[var(--mb-champagne)]" style={{ left: `${pos}%` }} />
-          <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-[var(--mb-ink)]/55 px-3 py-1 font-mono text-[9px] uppercase tracking-[.16em] backdrop-blur-md">After</span>
-          <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-[var(--mb-ink)]/55 px-3 py-1 font-mono text-[9px] uppercase tracking-[.16em] backdrop-blur-md">Before</span>
-          <input
-            data-testid="slider-before-after"
-            type="range"
-            min={8}
-            max={92}
-            value={pos}
-            onChange={(e) => setPos(Number(e.target.value))}
-            aria-label="Compare before and after"
-            className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SocialRow() {
-  const clips = galleryItems.filter((g) => g.type === 'video').slice(0, 3);
-  return (
-    <section className="mb-band-soft px-5 py-20 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-7xl">
-        <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <SectionEyebrow>On social</SectionEyebrow>
-            <h2 className="mt-4 font-display text-4xl text-[var(--mb-ivory)] sm:text-5xl">Clips from the floor.</h2>
-          </div>
-          <div className="flex gap-4 font-mono text-[10px] uppercase tracking-[.16em]">
-            <a href="https://www.instagram.com/mbeventsny/" target="_blank" rel="noreferrer" className="text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]">Instagram</a>
-            <a href="https://www.tiktok.com/@mbeventsny" target="_blank" rel="noreferrer" className="text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]">TikTok</a>
-          </div>
-        </Reveal>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {clips.map((c) => (
-            <SpringCard key={c.src} tilt={4} lift={-6} className="overflow-hidden">
-              <video className="aspect-[4/5] w-full object-cover md:aspect-video" muted loop playsInline controls poster={c.poster}>
-                <source src={c.src} type="video/mp4" />
-              </video>
-              <figcaption className="px-4 py-3 font-display text-xl text-[var(--mb-ivory)]">{c.caption}</figcaption>
-            </SpringCard>
-          ))}
-        </div>
+        <SectionHeading eyebrow="DJ packages" title="Three ways to" accent="book the DJ." text="Every package comes with a DJ, an MC, and 5½ hours. Setup and breakdown are free." />
+        <PackageCards testPrefix="home-package" />
+        <TextLink href="/packages" className="mt-6">
+          Compare packages and extras
+        </TextLink>
       </div>
     </section>
   );
 }
 
 function Reviews() {
-  const { openBuilder } = useSiteFunnels();
-  const featured = reviews[0];
   return (
-    <section id="stories" className="mb-band px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+    <section id="reviews" className={`mb-band-soft ${sectionClass}`}>
       <div className="mx-auto max-w-7xl">
-        <Reveal>
-          <SectionEyebrow>05 / Reviews</SectionEyebrow>
-          <h2 className="mt-5 max-w-2xl font-display text-5xl leading-[.94] text-[var(--mb-ivory)] sm:text-6xl">The best events don’t feel produced.</h2>
-          <p className="mt-5 font-mono text-[10px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">Licensed & insured · Wantagh, NY · Tri-State & destinations</p>
-        </Reveal>
-        <div className="mt-12 grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
-          <div className="mb-glass relative min-h-[480px] overflow-hidden rounded-2xl">
-            <img src={featured.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/35 to-transparent" />
-            <div className="absolute bottom-0 left-0 max-w-2xl p-7 text-[var(--mb-ivory)] sm:p-10">
-              <p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">A client note</p>
-              <p className="mt-4 font-display text-3xl leading-[1.08] sm:text-4xl">“{featured.quote}”</p>
-              <p className="mt-5 text-xs text-white/70">
-                — {featured.name}, {featured.place}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-col gap-4">
-            {reviews.slice(1, 3).map((r) => (
-              <SpringCard key={r.name} tilt={4} lift={-6} className="mb-card flex flex-1 flex-col justify-between p-7">
-                <p className="font-display text-2xl leading-snug text-[var(--mb-ivory)]">“{r.quote}”</p>
-                <footer className="mt-6 font-mono text-[10px] uppercase tracking-[.16em] text-[var(--mb-muted)]">
-                  {r.name} · {r.place}
-                </footer>
-              </SpringCard>
-            ))}
-            <button data-testid="button-story-inquiry" onClick={() => openBuilder()} className="mt-2 flex items-center gap-3 border-b border-[var(--mb-ivory)]/40 pb-3 text-left text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-ivory)] hover:border-[var(--mb-champagne)] hover:text-[var(--mb-champagne)]">
-              Start a conversation <MoveRight size={16} />
-            </button>
-          </div>
+        <SectionHeading eyebrow="Reviews" title="They said it" accent="better than we can." text="Two couples on video right after their weddings, and notes other families sent us." />
+        <div className="mt-12">
+          <VideoTestimonials />
         </div>
+        <RevealGroup className="mt-5 grid gap-5 lg:grid-cols-3" stagger={0.08}>
+          {['Kimberly', 'DeNae H', 'Brian & Rachel M.'].map((name) => (
+            <RevealItem key={name}>
+              <ReviewQuote name={name} />
+            </RevealItem>
+          ))}
+        </RevealGroup>
+        <LinkButton href="/reviews" testId="link-reviews-all" className="mt-8">
+          Read every review
+        </LinkButton>
       </div>
     </section>
   );
 }
 
-function VenuesTease() {
-  const { openVenue, openBuilder } = useSiteFunnels();
-  const [live, setLive] = useState<{ id: string; name: string; area: string; capacity: string; photos: { url: string }[] }[] | null>(null);
-  useEffect(() => {
-    let gone = false;
-    fetch('/api/venues')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: { venues?: { id: string; name: string; area: string; capacity: string; photos: { url: string }[] }[] } | null) => {
-        if (gone || !body?.venues?.length) {
-          if (!gone) setLive([]);
-          return;
-        }
-        setLive(body.venues.slice(0, 4));
-      })
-      .catch(() => { if (!gone) setLive([]); });
-    return () => { gone = true; };
-  }, []);
+function HowItWorks() {
+  const steps = [
+    ['Tell us about it', 'The type of event, your date if you have one, and roughly how many guests.'],
+    ['We check your date', 'We look at the calendar and get back to you. A signed contract and deposit reserve the date.'],
+    ['We plan it together', 'We meet before the day. Your songs, timeline, and must-plays live in your online planner.'],
+    ['You enjoy the night', 'We set up, run the music and every cue, and pack it all away after the last song.'],
+  ];
   return (
-    <section id="venues" className="mb-band-soft px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+    <section className={sectionClass}>
       <div className="mx-auto max-w-7xl">
-        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <SectionHeading eyebrow="How it works" title="From first call" accent="to last dance." />
+        <RevealGroup className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
+          {steps.map(([title, text], i) => (
+            <RevealItem as="article" key={title} className="border-t border-[var(--mb-champagne)]/60 pt-5">
+              <p className="font-display text-4xl text-[var(--mb-champagne)]">{i + 1}</p>
+              <h3 className="mt-3 text-xl font-bold">{title}</h3>
+              <p className="mt-2 text-base leading-7 text-[var(--mb-muted)]">{text}</p>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+        <div className="mt-14 flex flex-col gap-5 rounded-2xl border border-[var(--mb-line-strong)] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <SectionEyebrow>06 / Venues</SectionEyebrow>
-            <h2 className="mt-5 max-w-xl font-display text-5xl leading-[.94] text-[var(--mb-ivory)] sm:text-6xl">Rooms we know by heart.</h2>
+            <h3 className="font-display text-3xl">Already booked with us?</h3>
+            <p className="mt-2 max-w-xl text-base leading-7 text-[var(--mb-muted)]">Your timeline, checklist, music, and messages are in your client planner.</p>
           </div>
-          <p className="max-w-sm text-sm leading-7 text-[var(--mb-muted)]">Published venues from our directory. Tell us your date — we’ll help match the space. Listing a room does not mean a date is held.</p>
-        </Reveal>
-        {live === null ? (
-          <p className="mt-12 text-sm text-[var(--mb-muted)]">Loading venues…</p>
-        ) : live.length ? (
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {live.map((v, i) => (
-              <SpringCard key={v.id} testId={`card-venue-${i}`} label={v.name} onClick={() => openBuilder({ source: 'venue_finder', venueName: v.name, venueId: v.id })} className="min-h-[280px] overflow-hidden text-left">
-                {v.photos[0] ? (
-                  <img src={v.photos[0].url} alt={v.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-                ) : (
-                  <div className="absolute inset-0 bg-[var(--mb-charcoal)]" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/35 to-transparent" />
-                <div className="relative flex h-full flex-col justify-end p-5 text-[var(--mb-ivory)]">
-                  <p className="font-mono text-[9px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{v.area || 'Long Island'}</p>
-                  <h3 className="mt-2 font-display text-2xl leading-tight">{v.name}</h3>
-                  {v.capacity ? <p className="mt-2 text-xs text-white/65">{v.capacity} guests</p> : null}
-                </div>
-              </SpringCard>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-12 max-w-lg text-sm leading-7 text-[var(--mb-muted)]">Published venue listings will appear here. Ask us for rooms that fit your date and guest count.</p>
-        )}
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Button onClick={openVenue} variant="outline" testId="button-venues-cta" showArrow={false}>
-            Find a venue
-            <Pin size={15} />
-          </Button>
-          <Link href="/venues" className="inline-flex items-center gap-2 px-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]">
-            Venue directory <MoveRight size={14} />
-          </Link>
+          <a href="/planner" data-testid="link-home-planner" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full border border-[var(--mb-glass-border)] px-6 text-[11px] font-extrabold uppercase tracking-[.16em] hover:border-[var(--mb-champagne)] hover:text-[var(--mb-champagne)]">
+            Open my planner <ArrowRight size={15} aria-hidden />
+          </a>
         </div>
       </div>
     </section>
-  );
-}
-
-function FinalCta() {
-  const { openBuilder, openDate } = useSiteFunnels();
-  return (
-    <section className="relative overflow-hidden bg-[var(--mb-champagne)] px-5 py-24 sm:px-8 lg:px-12 lg:py-28">
-      <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border border-[var(--mb-ink)]/15" />
-      <div className="absolute -right-4 -top-10 h-52 w-52 rounded-full border border-[var(--mb-ink)]/15" />
-      <Reveal className="relative mx-auto flex max-w-7xl flex-col justify-between gap-10 lg:flex-row lg:items-end">
-        <div>
-          <SectionEyebrow tone="ink">Ready when you are</SectionEyebrow>
-          <h2 className="mt-4 max-w-2xl font-display text-5xl leading-none text-[var(--mb-ink)] sm:text-7xl">Check availability. Start building.</h2>
-          <p className="mt-5 max-w-md text-sm leading-7 text-[var(--mb-ink)]/70">One conversation starts the plan. A date is only reserved after MB Events confirms a booking.</p>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button onClick={() => openBuilder()} variant="dark" testId="button-footer-build" className="!bg-[var(--mb-ink)] !text-[var(--mb-ivory)] hover:!bg-[var(--mb-charcoal)]">
-            Build my event
-          </Button>
-          <Button onClick={openDate} variant="ghost" testId="button-footer-date" showArrow={false} className="!border-[var(--mb-ink)]/30 !text-[var(--mb-ink)] hover:!border-[var(--mb-ink)] hover:!text-[var(--mb-ink)]">
-            Check my date
-            <CalendarDays size={15} />
-          </Button>
-        </div>
-      </Reveal>
-    </section>
-  );
-}
-
-function HomeInner() {
-  usePageMeta({
-    title: 'MB Events | Long Island Event Entertainment & Production',
-    description: brand.about,
-    path: '/',
-    jsonLd: localBusinessJsonLd(),
-  });
-  return (
-    <main id="top">
-      <Hero />
-      <Marquee />
-      <StatsBar />
-      <HowItWorks />
-      <EventTypes />
-      <Experiences />
-      <ServicesPreview />
-      <GalleryPreview />
-      <BeforeAfter />
-      <Reviews />
-      <SocialRow />
-      <VenuesTease />
-      <section className="mb-band-soft px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-32">
-        <div className="mx-auto max-w-7xl">
-          <Reveal>
-            <SectionEyebrow>After you book</SectionEyebrow>
-            <h2 className="mt-4 max-w-xl font-display text-5xl leading-[.94] sm:text-6xl">The night stays in one place.</h2>
-          </Reveal>
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
-            {[
-              ['/planner', `${import.meta.env.BASE_URL}media/service-planning.jpg`, 'Client planner', 'Your timeline, checklist, music, and messages in one private space.'],
-              ['/services', `${import.meta.env.BASE_URL}media/sparkler-entrance-hero-poster.jpg`, 'Production', 'Sound, lighting, and entertainment designed for your room.'],
-              ['/partners', `${import.meta.env.BASE_URL}media/partner-floral.jpg`, 'Partners', 'Photographers, florals, cake, and film we have worked beside.'],
-              ['/stories/rob-krista', `${import.meta.env.BASE_URL}media/weddings.jpg`, 'A real night', 'Rob & Krista — then build a celebration in that spirit.'],
-            ].map(([href, image, title, text]) => (
-              <SpringCard key={href} href={href} label={title} className="min-h-[280px] overflow-hidden">
-                <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/45 to-transparent" />
-                <div className="relative flex h-full min-h-[280px] flex-col justify-end p-7">
-                  <h3 className="font-display text-4xl">{title}</h3>
-                  <p className="mt-2 max-w-sm text-sm leading-6 text-white/75">{text}</p>
-                </div>
-              </SpringCard>
-            ))}
-          </div>
-        </div>
-      </section>
-      <FinalCta />
-    </main>
   );
 }
 
 export function Home() {
   return (
-    <SiteShell>
-      <HomeInner />
-    </SiteShell>
+    <>
+      <Hero />
+      <Marquee />
+      <Awards />
+      <EventTypes />
+      <Services />
+      <Experiences />
+      <GalleryPreview />
+      <Packages />
+      <Reviews />
+      <HowItWorks />
+      <FinalCta />
+    </>
   );
 }

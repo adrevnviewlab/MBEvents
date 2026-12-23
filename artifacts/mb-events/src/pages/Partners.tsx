@@ -1,110 +1,83 @@
-import { useEffect, useState } from 'react';
-import { Button, SectionEyebrow } from '@/components/site/ui';
-import { PageHero, SiteShell, useSiteFunnels } from '@/components/site/Layout';
-import { usePageMeta } from '@/lib/seo';
+import { affiliates } from '@/lib/content';
+import { useDirectory } from '@/lib/directory';
+import { FinalCta, sectionClass } from '@/components/site/blocks';
+import { PageHero } from '@/components/site/Layout';
+import { useSiteFunnels } from '@/components/site/site-funnels';
+import { Button, TextLink } from '@/components/site/ui';
 
-type LivePartner = {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  area: string;
-  verified: boolean;
-  photos: { url: string }[];
-};
-
-function Inner() {
+export function PartnersPage() {
   const { openBuilder } = useSiteFunnels();
-  const [live, setLive] = useState<LivePartner[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  usePageMeta({
-    title: 'Partners',
-    description: 'Photographers, florists, cake, decor, and film partners MB Events has published — not a guarantee of availability or quality.',
-    path: '/partners',
-  });
-  useEffect(() => {
-    let gone = false;
-    fetch('/api/partners')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: { partners?: LivePartner[] } | null) => {
-        if (gone) return;
-        setLive(Array.isArray(body?.partners) ? body.partners : []);
-      })
-      .catch(() => {
-        if (!gone) {
-          setLive([]);
-          setFailed(true);
-        }
-      });
-    return () => { gone = true; };
-  }, []);
+  const live = useDirectory('partners');
   return (
-    <main>
+    <>
       <PageHero
-        eyebrow="MB Partners"
-        title={
-          <>
-            The people around
-            <br />
-            <em className="text-[var(--mb-champagne)]">the night.</em>
-          </>
-        }
-        subtitle="Only partners MB has published appear here. MB Verified means we have worked with or vetted them — not a legal or quality guarantee."
+        eyebrow="Partners"
+        title="People we"
+        accent="work with."
+        subtitle="Need a photographer, a video team, or a place to hold it? Start with these."
+        photo="mirror-booth-couple"
+        photoAlt="Couple standing beside a mirror photo booth"
       />
-      <section className="bg-[var(--mb-charcoal)] px-5 py-16 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-24">
+      <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto max-w-7xl">
-          <SectionEyebrow>Request a quote</SectionEyebrow>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {live === null && <p className="text-sm text-[var(--mb-muted)]">Loading partners…</p>}
-            {live && live.length === 0 && (
-              <div className="col-span-full max-w-lg border border-dashed border-[var(--mb-line)] p-8">
-                <p className="font-display text-2xl">No published partners yet</p>
-                <p className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">
-                  {failed
-                    ? 'We could not load the directory. Ask us for recommendations that fit your event.'
-                    : 'Ask us for photographers, florals, cake, and film we have actually worked beside.'}
-                </p>
-                <Button onClick={() => openBuilder({ source: 'service', note: 'Partner recommendation request' })} variant="ghost" testId="button-partners-empty" className="mt-6">
-                  Ask for a recommendation
-                </Button>
-              </div>
-            )}
-            {live?.map((p) => (
-              <article key={p.id} className="flex flex-col overflow-hidden border border-[var(--mb-line)] bg-[var(--mb-surface)]/50">
-                {p.photos[0] && <img src={p.photos[0].url} alt="" className="h-40 w-full object-cover" loading="lazy" />}
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-mono text-[10px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{p.category}</p>
-                    {p.verified && (
-                      <span className="border border-[var(--mb-champagne)] px-2 py-1 font-mono text-[9px] uppercase tracking-[.14em] text-[var(--mb-champagne)]">MB Verified</span>
-                    )}
-                  </div>
-                  <h2 className="mt-4 font-display text-3xl">{p.name}</h2>
-                  <p className="mt-2 text-sm leading-6 text-[var(--mb-muted)]">{p.description}</p>
-                  <p className="mt-3 text-xs text-[var(--mb-ivory-soft)]">{p.area}</p>
-                  <Button
-                    onClick={() => openBuilder({ source: 'service', vendorId: p.id, note: `Quote request: ${p.name} (${p.category})` })}
-                    variant="ghost"
-                    testId={`button-partner-${p.name}`}
-                    className="mt-6 self-start"
-                  >
-                    Request quote
-                  </Button>
+          <h2 className="font-display text-4xl sm:text-5xl">Our affiliates</h2>
+          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            {affiliates.map((partner) => (
+              <article key={partner.name} className="mb-card flex flex-col p-6 sm:p-8">
+                <p className="text-[15px] font-bold text-[var(--mb-champagne)]">{partner.category}</p>
+                <h3 className="mt-2 font-display text-3xl leading-tight">{partner.name}</h3>
+                <p className="mt-4 text-base leading-7 text-[var(--mb-ivory-soft)]">{partner.area}</p>
+                <p className="mb-5 text-base leading-7 text-[var(--mb-muted)]">{partner.text}</p>
+                <div className="mt-auto">
+                  {partner.href ? (
+                    <TextLink href={partner.href}>{partner.linkLabel}</TextLink>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="button-partner-ask"
+                      onClick={() => openBuilder({ source: 'service', serviceIds: ['photography-video'], note: `Asked about ${partner.name} (${partner.category})` })}
+                      className="min-h-11 text-xs font-extrabold uppercase tracking-[.12em] text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]"
+                    >
+                      Ask us
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
           </div>
-          <p className="mt-8 text-xs text-[var(--mb-muted)]">MB Verified means we have worked with or vetted this partner. It is not a legal, safety, or quality guarantee.</p>
+          {live.length > 0 && (
+            <div className="mt-20">
+              <h2 className="font-display text-4xl sm:text-5xl">More partners</h2>
+              <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {live.map((partner) => (
+                  <article key={partner.id} className="mb-card flex flex-col overflow-hidden">
+                    {partner.photos[0] && <img src={partner.photos[0].url} alt="" className="aspect-[3/2] w-full object-cover" loading="lazy" />}
+                    <div className="flex flex-1 flex-col p-6">
+                      <p className="text-[15px] font-bold text-[var(--mb-champagne)]">
+                        {partner.category}
+                        {partner.verified && ' · MB Verified'}
+                      </p>
+                      <h3 className="mt-2 font-display text-3xl">{partner.name}</h3>
+                      <p className="mt-2 text-base leading-7 text-[var(--mb-muted)]">{partner.description}</p>
+                      <p className="mb-6 mt-2 text-[15px] text-[var(--mb-ivory-soft)]">{partner.area}</p>
+                      <Button
+                        onClick={() => openBuilder({ source: 'service', vendorId: partner.id, note: `Quote request: ${partner.name} (${partner.category})` })}
+                        variant="outline"
+                        testId={`button-partner-${partner.id}`}
+                        className="mt-auto self-start"
+                      >
+                        Request quote
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-8 text-[15px] leading-6 text-[var(--mb-muted)]">MB Verified means we have worked with or vetted this partner. It is not a legal, safety, or quality guarantee.</p>
+            </div>
+          )}
         </div>
       </section>
-    </main>
-  );
-}
-
-export function PartnersPage() {
-  return (
-    <SiteShell solidHeader>
-      <Inner />
-    </SiteShell>
+      <FinalCta testPrefix="partners-final" />
+    </>
   );
 }

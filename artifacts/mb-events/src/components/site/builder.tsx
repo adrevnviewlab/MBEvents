@@ -17,16 +17,17 @@ import {
   X,
 } from 'lucide-react';
 import {
-  A,
-  M,
   eventTypes,
   experiences,
+  photoUrl,
+  photoUrlSmall,
   serviceCategories,
   type EventTypeValue,
   type ExperienceId,
   type LeadSource,
 } from '@/lib/content';
 import { Button, Field, HoneypotField, Label } from '@/components/site/ui';
+import { useDialog } from '@/components/site/dialog';
 import { SpringChoice } from '@/components/site/motion';
 import { normalizeEventType, normalizeGuests, submitLead, type LeadInput } from '@/lib/leads';
 
@@ -37,12 +38,12 @@ const stepMeta: Record<Step, { label: string; title: string; sub: string }> = {
   celebrate: {
     label: 'Celebrate',
     title: 'What are you celebrating?',
-    sub: 'Tap a night — the preview follows.',
+    sub: 'Pick one to get started.',
   },
   place: {
     label: 'When',
     title: 'When and where?',
-    sub: 'Lock a date if you have one — or tell us you’re still deciding.',
+    sub: 'Add a date if you have one, or tell us you’re still deciding.',
   },
   guests: {
     label: 'Guests',
@@ -65,22 +66,22 @@ const whenOptions = [
   {
     id: 'date',
     label: 'I have a date',
-    blurb: 'Lock it so we can protect the night.',
-    image: `${M}sparkler-entrance-poster.jpg`,
+    blurb: 'Tell us and we’ll check it.',
+    image: photoUrlSmall('ballroom-red'),
     Icon: CalendarDays,
   },
   {
     id: 'month',
     label: 'I have a rough month',
     blurb: 'A season is enough to start.',
-    image: `${M}hero3-table.jpg`,
+    image: photoUrlSmall('lounge-blue'),
     Icon: CalendarRange,
   },
   {
     id: 'unknown',
     label: 'I don’t know yet',
-    blurb: 'We’ll help you find the window.',
-    image: `${M}uplighting-ballroom.jpg`,
+    blurb: 'We’ll help you narrow it down.',
+    image: photoUrlSmall('blue-setup'),
     Icon: HelpCircle,
   },
 ] as const;
@@ -89,22 +90,22 @@ const whereOptions = [
   {
     id: 'have',
     label: 'We already have a venue',
-    blurb: 'Tell us the room — we likely know it.',
-    image: `${A}hero-ballroom.jpg`,
+    blurb: 'Tell us which room.',
+    image: photoUrlSmall('chandelier-setup'),
     Icon: Building2,
   },
   {
     id: 'need',
     label: 'We need a venue',
-    blurb: 'We’ll match a Long Island favorite.',
-    image: `${M}hero1.jpg`,
+    blurb: 'We’ll help you look.',
+    image: photoUrlSmall('ballroom-blue'),
     Icon: Search,
   },
   {
     id: 'deciding',
     label: 'Still deciding',
     blurb: 'Keep a few rooms in play.',
-    image: `${M}venue-harbor.jpg`,
+    image: photoUrlSmall('led-floor-tent'),
     Icon: Compass,
   },
 ] as const;
@@ -119,19 +120,24 @@ const guestOptions = [
 ] as const;
 
 function catImage(id: string) {
-  return serviceCategories.find((c) => c.id === id)?.image ?? `${M}uplighting-ballroom.jpg`;
+  return photoUrlSmall(serviceCategories.find((c) => c.id === id)?.photo ?? 'ballroom-red');
 }
 
 const includeOptions = [
   { id: 'entertainment', label: 'DJ & MC', blurb: 'Sound, hosting, the floor.', image: catImage('entertainment') },
-  { id: 'lighting-production', label: 'Lighting & uplighting', blurb: 'Color, lasers, the glow.', image: catImage('lighting-production') },
-  { id: 'photo-experiences', label: 'Photo booth', blurb: 'Keepsakes guests take home.', image: catImage('photo-experiences') },
-  { id: 'photography-video', label: 'Photography & video', blurb: 'The moments you’ll keep.', image: catImage('photography-video') },
-  { id: 'specialty-dancers', label: 'Dancers / party motivators', blurb: 'Energy on the floor.', image: catImage('specialty') },
-  { id: 'event-planning', label: 'Planning help', blurb: 'Cues, timing, no stress.', image: catImage('event-planning') },
-  { id: 'specialty-extras', label: 'Karaoke, casino, or games', blurb: 'The extras that surprise.', image: catImage('specialty') },
-  { id: 'specialist', label: 'Not sure — recommend for me', blurb: 'We’ll map the night for you.', image: `${M}service-planning.jpg` },
+  { id: 'lighting-production', label: 'Lighting & effects', blurb: 'Uplighting, lasers, clouds.', image: catImage('lighting-production') },
+  { id: 'floors-stages', label: 'LED floor or stage', blurb: 'Lights up under you.', image: catImage('floors-stages') },
+  { id: 'lounge-bars', label: 'Lounge & LED bar', blurb: 'White sofas, glowing tables.', image: catImage('lounge-bars') },
+  { id: 'photo-experiences', label: 'Photo booth or 3D room', blurb: 'Prints, GIFs, and video.', image: catImage('photo-experiences') },
+  { id: 'photography-video', label: 'Montage, photo & video', blurb: 'Your story on screen.', image: catImage('photography-video') },
+  { id: 'specialty-dancers', label: 'Dancers / party motivators', blurb: 'Energy on the floor.', image: photoUrlSmall('led-robot') },
+  { id: 'specialty-extras', label: 'Karaoke, casino, or games', blurb: 'Something different.', image: catImage('specialty') },
+  { id: 'event-planning', label: 'Planning help', blurb: 'Timeline, music, and cues.', image: catImage('event-planning') },
+  { id: 'specialist', label: 'Not sure, recommend for me', blurb: 'We’ll suggest what fits.', image: photoUrlSmall('truss-setup') },
 ];
+
+/** Service cards on the site use one “extras” id; the builder shows it as its own choice. */
+const cardToInclude: Record<string, string> = { specialty: 'specialty-extras' };
 
 const reachOptions = [
   { id: 'call', label: 'Call me', Icon: Phone },
@@ -203,9 +209,9 @@ function emptyDraft(seed?: Partial<Draft>): Draft {
 }
 
 function experienceIncludes(id?: ExperienceId): string[] {
-  if (id === 'nightclub') return ['entertainment', 'lighting-production', 'specialty-dancers'];
-  if (id === 'luxury') return ['entertainment', 'lighting-production', 'photography-video'];
-  if (id === 'takeover') return ['entertainment', 'lighting-production', 'photo-experiences', 'photography-video', 'event-planning'];
+  if (id === 'nightclub') return ['entertainment', 'lighting-production', 'floors-stages', 'specialty-dancers'];
+  if (id === 'luxury') return ['entertainment', 'lighting-production', 'lounge-bars', 'photography-video'];
+  if (id === 'takeover') return ['entertainment', 'lighting-production', 'floors-stages', 'photo-experiences', 'photography-video', 'event-planning'];
   return [];
 }
 
@@ -242,7 +248,7 @@ function previewStory(form: Draft) {
   return {
     kicker: type ? 'Tonight looks like' : 'Your night starts here',
     title: type?.label ?? 'Build the room',
-    line: type ? bits.join(' · ') || type.blurb : 'Pick a celebration — lighting, guests, and the floor will follow.',
+    line: type ? bits.join(' · ') || type.blurb : 'Pick a celebration to get started.',
   };
 }
 
@@ -315,7 +321,7 @@ function CrowdMini({ level }: { level: number }) {
 function NightPreview({ form, sent }: { form: Draft; sent: boolean }) {
   const reduceMotion = useReducedMotion();
   const type = eventTypes.find((t) => t.value === form.eventType);
-  const image = type?.image ?? `${M}uplighting-ballroom.jpg`;
+  const image = photoUrl(type?.photo ?? 'ballroom-red');
   const density = guestDensity(form);
   const story = previewStory(form);
   const hasLights = form.includes.includes('lighting-production');
@@ -378,13 +384,13 @@ function NightPreview({ form, sent }: { form: Draft; sent: boolean }) {
         </div>
       )}
       {hasDancers && (
-        <p className="pointer-events-none absolute right-5 top-5 font-mono text-[9px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">
+        <p className="pointer-events-none absolute right-5 top-5 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">
           Motivators on the floor
         </p>
       )}
       <CrowdFloor density={density} />
       <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[var(--mb-ink)] via-[var(--mb-ink)]/90 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-7">
-        <p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">{sent ? 'You’re on our list' : story.kicker}</p>
+        <p className="font-mono text-[11px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">{sent ? 'You’re on our list' : story.kicker}</p>
         <p className="mt-2 font-display text-3xl leading-[.95] text-[var(--mb-ivory)] sm:text-4xl lg:text-5xl">{story.title}</p>
         <p className="mt-2 max-w-sm text-xs leading-5 text-white/70 sm:text-sm sm:leading-6">{story.line}</p>
         {chips.length > 0 && (
@@ -392,7 +398,7 @@ function NightPreview({ form, sent }: { form: Draft; sent: boolean }) {
             {chips.map((chip) => (
               <li
                 key={chip.id}
-                className="border border-[var(--mb-champagne)]/40 bg-[var(--mb-ink)]/55 px-2 py-1 font-mono text-[9px] uppercase tracking-[.14em] text-[var(--mb-champagne)] backdrop-blur-sm"
+                className="border border-[var(--mb-champagne)]/40 bg-[var(--mb-ink)]/55 px-2 py-1 font-mono text-[11px] uppercase tracking-[.14em] text-[var(--mb-champagne)] backdrop-blur-sm"
               >
                 {chip.label}
               </li>
@@ -474,15 +480,10 @@ export function BuildMyEventWizard({
   const prefilled = !!(selectedType || initialDate || initialVenue || initialServices?.length || experienceId || initialNote);
   const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const dialogRef = useDialog(onClose);
 
-  const [stepIndex, setStepIndex] = useState(0);
+  // Skip the first question when the page already told us the event. Back still opens it.
+  const [stepIndex, setStepIndex] = useState(selectedType && selectedType !== 'Other' ? 1 : 0);
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -493,9 +494,9 @@ export function BuildMyEventWizard({
       whenDetail: initialDate ?? '',
       whereMode: initialVenue ? 'have' : '',
       venueName: initialVenue ?? '',
-      includes: [...new Set([...(initialServices ?? []), ...experienceIncludes(experienceId)])],
+      includes: [...new Set([...(initialServices ?? []).map((id) => cardToInclude[id] ?? id), ...experienceIncludes(experienceId)])],
       includeNote: initialNote ?? '',
-      message: experience ? `Interested in: ${experience.title}` : initialNote ? `Build this look: ${initialNote}` : '',
+      message: experience ? `Interested in: ${experience.title}` : '',
     });
     if (prefilled) return seeded;
     try {
@@ -611,7 +612,7 @@ export function BuildMyEventWizard({
       contact_form: 'contact', experience: 'builder', service: 'builder',
     };
     const priorityMap: Record<string, NonNullable<LeadInput['priorities']>[number]> = {
-      entertainment: 'Music', 'lighting-production': 'Lighting', 'photo-experiences': 'Photos',
+      entertainment: 'Music', 'lighting-production': 'Lighting', 'floors-stages': 'Dancing', 'lounge-bars': 'Decor', 'photo-experiences': 'Photos',
       'photography-video': 'Video', 'specialty-dancers': 'Dancing',
       'event-planning': 'Everything', 'specialty-extras': 'Guest Experience',
     };
@@ -620,7 +621,9 @@ export function BuildMyEventWizard({
         source: sourceMap[payload.source], name: payload.firstName, email: payload.email,
         phone: payload.phone, eventType: normalizeEventType(payload.eventType),
         eventDate: payload.eventDate, guestCount: normalizeGuests(payload.guestCount),
-        location: payload.venueName, venueName: form.venueName.trim() || null, services: form.includes,
+        location: payload.venueName, venueName: form.venueName.trim() || null,
+        // The office reads these, so send the words the guest picked.
+        services: includeOptions.filter((opt) => form.includes.includes(opt.id)).map((opt) => opt.label),
         venueId: initialVenueId && form.venueName.trim() === (initialVenue ?? '').trim() ? initialVenueId : null,
         vendorId: initialVendorId || null,
         venueStatus: form.whereMode === 'have' ? 'selected' : form.whereMode === 'need' ? 'need_venue' : 'deciding',
@@ -650,7 +653,9 @@ export function BuildMyEventWizard({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-[var(--mb-ink)]/70 p-0 backdrop-blur-md sm:items-center sm:p-5"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-[80] outline-none flex items-end justify-center bg-[var(--mb-ink)]/70 p-0 backdrop-blur-md sm:items-center sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label="Build my event"
@@ -669,7 +674,7 @@ export function BuildMyEventWizard({
           <div className="sticky top-0 z-10 border-b border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/35 backdrop-blur-xl">
             <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-7">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">
+                <p className="font-mono text-[11px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">
                   Build my event · {stepIndex + 1} of {STEPS.length}
                 </p>
                 <h2 className="mt-1 font-display text-[1.85rem] leading-none text-[var(--mb-ivory)] sm:text-4xl">
@@ -703,7 +708,7 @@ export function BuildMyEventWizard({
                   >
                     <span className={`h-1 w-full ${i <= stepIndex ? 'bg-[var(--mb-champagne)]' : 'bg-[var(--mb-elevated)]'}`} />
                     <span
-                      className={`hidden truncate font-mono text-[9px] uppercase tracking-[.14em] sm:block ${
+                      className={`hidden truncate font-mono text-[11px] uppercase tracking-[.14em] sm:block ${
                         i === stepIndex ? 'text-[var(--mb-ivory)]' : i < stepIndex ? 'text-[var(--mb-champagne)]' : 'text-[var(--mb-muted)]'
                       }`}
                     >
@@ -721,15 +726,15 @@ export function BuildMyEventWizard({
                 <CircleCheck size={36} />
               </div>
               <h3 className="max-w-md font-display text-4xl leading-[1.05] text-[var(--mb-ivory)]">
-                Thanks, {form.firstName}. Your {form.eventType.toLowerCase()} is on our radar.
+                Thanks, {form.firstName}. We have your request.
               </h3>
               <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--mb-muted)]">
-                An MB Event Specialist will reach out shortly — usually within one business day — with ideas for the night.
+                We’ll reach out to talk through your event. An inquiry does not hold the date. A signed contract and deposit do.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a
                   href="tel:18556276863"
-                  className="inline-flex min-h-12 items-center justify-center bg-[var(--mb-champagne)] px-5 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-ink)]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--mb-champagne)] px-6 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-ink)]"
                 >
                   Call now
                 </a>
@@ -770,7 +775,7 @@ export function BuildMyEventWizard({
                                 className="min-h-[132px]"
                               >
                                 <img
-                                  src={type.image}
+                                  src={photoUrlSmall(type.photo)}
                                   alt=""
                                   className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ${selected ? 'scale-105' : 'group-hover:scale-105'}`}
                                 />
@@ -799,7 +804,7 @@ export function BuildMyEventWizard({
                     {step === 'place' && (
                       <div className="space-y-6">
                         <div>
-                          <p className="mb-3 font-mono text-[10px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">When</p>
+                          <p className="mb-3 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">When</p>
                           <div className="surface-group grid gap-2">
                             {whenOptions.map((opt) => {
                               const selected = form.whenMode === opt.id;
@@ -842,7 +847,7 @@ export function BuildMyEventWizard({
                           )}
                         </div>
                         <div>
-                          <p className="mb-3 font-mono text-[10px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">Where</p>
+                          <p className="mb-3 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">Where</p>
                           <div className="surface-group grid gap-2">
                             {whereOptions.map((opt) => {
                               const selected = form.whereMode === opt.id;
@@ -876,7 +881,7 @@ export function BuildMyEventWizard({
                               label="Venue or town (optional)"
                               value={form.venueName}
                               onChange={(venueName) => patch({ venueName })}
-                              placeholder="Crest Hollow, Huntington…"
+                              placeholder="Venue name, or Huntington…"
                               testId="input-venue-name"
                             />
                           </div>
@@ -974,7 +979,7 @@ export function BuildMyEventWizard({
                         </div>
                         <Field label="Email (optional)" type="email" value={form.email} onChange={(email) => patch({ email })} testId="input-email" />
                         <div>
-                          <p className="mb-3 font-mono text-[10px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">Best way to reach you</p>
+                          <p className="mb-3 font-mono text-[11px] uppercase tracking-[.18em] text-[var(--mb-champagne)]">Best way to reach you</p>
                           <div className="surface-group surface-group-buttons grid gap-2 sm:grid-cols-3">
                             {reachOptions.map((opt) => {
                               const selected = form.reach.includes(opt.id);
@@ -1020,13 +1025,13 @@ export function BuildMyEventWizard({
                 </AnimatePresence>
               </div>
 
-              <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/45 px-5 py-4 backdrop-blur-xl sm:px-7">
+              <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/95 px-5 py-4 sm:px-7">
                 {stepIndex > 0 ? (
                   <button
                     type="button"
                     data-testid="button-builder-back"
                     onClick={back}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
                   >
                     <ArrowLeft size={14} /> Back
                   </button>

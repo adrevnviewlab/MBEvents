@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
-
-Sitemap: /sitemap.xml
+Disallow: /admin
+Disallow: /planner
+Disallow: /invite
+Disallow: /staff

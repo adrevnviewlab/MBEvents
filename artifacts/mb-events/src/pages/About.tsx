@@ -1,126 +1,66 @@
-import { Link } from 'wouter';
-import { ArrowUpRight, CalendarDays, Mic2, Sparkles } from 'lucide-react';
-import { brand, M } from '@/lib/content';
-import { PageHero, SiteShell, useSiteFunnels } from '@/components/site/Layout';
-import { Button, SectionEyebrow } from '@/components/site/ui';
+import { brand } from '@/lib/content';
+import { Awards, FinalCta, Photo, sectionClass } from '@/components/site/blocks';
+import { PageHero } from '@/components/site/Layout';
+import { Reveal, RevealGroup, RevealItem } from '@/components/site/motion';
+import { useSiteFunnels } from '@/components/site/site-funnels';
+import { Button, TextLink } from '@/components/site/ui';
 
-function AboutContent() {
-  const { openBuilder, openDate } = useSiteFunnels();
+const promises = [
+  ['We meet you first', 'Before your day, we sit down with you and go through the details: the announcements, the songs, the timing.'],
+  ['We bring backup', 'Backup equipment comes with us to every event, just in case.'],
+  ['We’re licensed and insured', 'Fully licensed and insured. Many venues ask for proof of insurance, and we have it.'],
+  ['We don’t sell to your guests', 'We never advertise at your event or solicit the people you invited.'],
+];
 
+export function AboutPage() {
+  const { openDate } = useSiteFunnels();
   return (
-    <main>
+    <>
       <PageHero
         eyebrow="About us"
-        title={
-          <>
-            Built for the moments
-            <br />
-            <em className="text-[var(--mb-champagne)]">that stay with you.</em>
-          </>
-        }
-        subtitle={`${brand.name} is based on Long Island, New York. We bring DJ entertainment, hosting, sound, and lighting together for weddings, milestone celebrations, corporate events, and private parties.`}
-        image={`${M}sparkler-entrance-hero-poster.jpg`}
+        title="We love music. We love people."
+        accent="We love entertaining."
+        subtitle={brand.about}
+        photo="truss-setup"
+        photoAlt="MB Events DJ booth with the MB logo on a screen above it"
       >
         <Button onClick={openDate} variant="red" testId="button-about-date">
           Check my date
         </Button>
       </PageHero>
-
-      <section className="bg-[var(--mb-charcoal)] px-5 py-20 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-28">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-20">
-          <div className="relative aspect-[4/3] overflow-hidden">
-            <img
-              src={`${M}uplighting-ballroom.jpg`}
-              alt="Event room illuminated with production lighting"
-              className="h-full w-full object-cover"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)]/35 to-transparent" />
-          </div>
+      <section className={`mb-band-soft ${sectionClass}`}>
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
+          <Reveal>
+            <Photo name="hora-lift" alt="Man lifted on a chair above a clapping crowd" sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+          </Reveal>
           <div>
-            <SectionEyebrow>Our point of view</SectionEyebrow>
-            <h2 className="mt-5 max-w-xl font-display text-4xl leading-tight sm:text-5xl">
-              More than a playlist.
-            </h2>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-[var(--mb-ivory-soft)]">
-              {brand.goal}
+            <h2 className="font-display text-4xl leading-[1.02] sm:text-5xl">It’s about you, not about us.</h2>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--mb-ivory-soft)]">{brand.goal}</p>
+            <p className="mt-4 max-w-xl text-lg leading-8 text-[var(--mb-muted)]">
+              Every event is different, so we adapt to yours and watch the small details the whole way through.
             </p>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-[var(--mb-muted)]">
-              The music, the lighting, and the way a room moves all matter. Explore the different
-              directions for your event, then tell us what feels like you.
-            </p>
-            <Link
-              href="/experiences"
-              className="mt-8 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-champagne)] transition-colors hover:text-[var(--mb-ivory)]"
-            >
-              Explore experiences <ArrowUpRight size={16} aria-hidden />
-            </Link>
+            <div className="mt-4 flex flex-wrap gap-x-8">
+              <TextLink href="/services">What we do</TextLink>
+              <TextLink href="/reviews">What clients say</TextLink>
+            </div>
           </div>
         </div>
       </section>
-
-      <section className="bg-[var(--mb-ink)] px-5 py-20 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-28">
+      <section className={sectionClass}>
         <div className="mx-auto max-w-7xl">
-          <SectionEyebrow>What we bring together</SectionEyebrow>
-          <h2 className="mt-5 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
-            A night with every detail in conversation.
-          </h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
-            <article className="border border-[var(--mb-line)] bg-[var(--mb-surface)]/40 p-7">
-              <Mic2 size={24} strokeWidth={1.5} className="text-[var(--mb-champagne)]" aria-hidden />
-              <h3 className="mt-7 font-display text-2xl">Music &amp; hosting</h3>
-              <p className="mt-3 text-sm leading-7 text-[var(--mb-muted)]">
-                DJ and MC options help shape the pace and energy of your celebration.
-              </p>
-            </article>
-            <article className="border border-[var(--mb-line)] bg-[var(--mb-surface)]/40 p-7">
-              <Sparkles size={24} strokeWidth={1.5} className="text-[var(--mb-champagne)]" aria-hidden />
-              <h3 className="mt-7 font-display text-2xl">Sound &amp; lighting</h3>
-              <p className="mt-3 text-sm leading-7 text-[var(--mb-muted)]">
-                Production choices set the atmosphere and bring your room into focus.
-              </p>
-            </article>
-            <article className="border border-[var(--mb-line)] bg-[var(--mb-surface)]/40 p-7">
-              <CalendarDays size={24} strokeWidth={1.5} className="text-[var(--mb-champagne)]" aria-hidden />
-              <h3 className="mt-7 font-display text-2xl">A clearer starting point</h3>
-              <p className="mt-3 text-sm leading-7 text-[var(--mb-muted)]">
-                Share your date, venue, and priorities so we can begin a focused conversation.
-              </p>
-            </article>
-          </div>
-          <Link
-            href="/services"
-            className="mt-9 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-champagne)] transition-colors hover:text-[var(--mb-ivory)]"
-          >
-            Browse services <ArrowUpRight size={16} aria-hidden />
-          </Link>
+          <h2 className="max-w-2xl font-display text-4xl leading-[1.02] sm:text-5xl">What you can count on.</h2>
+          <RevealGroup className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2" stagger={0.06}>
+            {promises.map(([title, text]) => (
+              <RevealItem key={title} className="border-t border-[var(--mb-champagne)]/60 pt-5">
+                <h3 className="text-xl font-bold">{title}</h3>
+                <p className="mt-2 max-w-md text-base leading-7 text-[var(--mb-muted)]">{text}</p>
+              </RevealItem>
+            ))}
+          </RevealGroup>
         </div>
       </section>
-
-      <section className="border-t border-[var(--mb-line)] bg-[var(--mb-surface)] px-5 py-20 text-center text-[var(--mb-ivory)] sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-3xl">
-          <SectionEyebrow>Start here</SectionEyebrow>
-          <h2 className="mt-5 font-display text-4xl sm:text-5xl">Tell us what you’re imagining.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--mb-muted)]">
-            Choose a date to start the conversation, or build out the ideas you already have.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button onClick={openDate} variant="red" testId="button-about-date-final">
-              Check my date
-            </Button>
-            <Button onClick={() => openBuilder()} variant="outline" testId="button-about-build">
-              Build my event
-            </Button>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
-}
-
-export function AboutPage() {
-  return (
-    <SiteShell solidHeader>
-      <AboutContent />
-    </SiteShell>
+      <Awards />
+      <FinalCta testPrefix="about-final" />
+    </>
   );
 }

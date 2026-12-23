@@ -1,65 +1,63 @@
-import { serviceCategories, M } from '@/lib/content';
-import { Button, SectionEyebrow } from '@/components/site/ui';
-import { PageHero, SiteShell, useSiteFunnels } from '@/components/site/Layout';
+import { serviceCategories } from '@/lib/content';
+import { FinalCta, Photo, sectionClass } from '@/components/site/blocks';
+import { PageHero } from '@/components/site/Layout';
+import { useSiteFunnels } from '@/components/site/site-funnels';
+import { Button, TextLink } from '@/components/site/ui';
 
-function Inner() {
+export function ServicesPage() {
   const { openBuilder } = useSiteFunnels();
   return (
-    <main>
+    <>
       <PageHero
         eyebrow="Services"
-        title={
-          <>
-            Premium production —
-            <br />
-            <em className="text-[var(--mb-champagne)]">organized clearly.</em>
-          </>
-        }
-        subtitle="We don’t dump every line item on you. Six customer-facing categories map everything from DJ & MC to lasers, photo booths, casino nights, and day-of coordination."
-        image={`${M}service-lighting.jpg`}
+        title="Everything the room needs,"
+        accent="from one team."
+        subtitle="Book one thing or all of it. The same crew sets it up, runs it, and packs it away."
+        photo="lounge-led-floor"
+        photoAlt="White lounge sofas next to a mirrored LED dance floor"
       />
-      <section className="bg-[var(--mb-charcoal)] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
+      <nav aria-label="Services on this page" className="px-5 pt-8 sm:px-8 lg:px-12">
+        <ul className="no-scrollbar -mx-5 flex max-w-7xl gap-2 overflow-x-auto px-5 sm:mx-auto sm:flex-wrap sm:px-0">
+          {serviceCategories.map((cat) => (
+            <li key={cat.id}>
+              <a href={`#${cat.id}`} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-[var(--mb-line-strong)] px-4 text-sm font-bold text-[var(--mb-ivory)] hover:border-[var(--mb-champagne)] hover:text-[var(--mb-champagne)]">
+                {cat.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <section className={sectionClass}>
+        <div className="mx-auto max-w-7xl space-y-16 lg:space-y-24">
           {serviceCategories.map((cat, i) => (
-            <article key={cat.id} id={cat.id} className="overflow-hidden border border-[var(--mb-line)] bg-[var(--mb-surface)]/50">
-              <div className="relative aspect-[16/9] overflow-hidden sm:aspect-[21/9]">
-                <img src={cat.image} alt="" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--mb-ink)]/90 to-transparent" />
-                <div className="absolute bottom-0 left-0 p-6">
-                  <SectionEyebrow tone="gold">0{i + 1}</SectionEyebrow>
-                  <h2 className="mt-2 font-display text-3xl text-[var(--mb-ivory)] sm:text-4xl">{cat.title}</h2>
-                </div>
-              </div>
-              <div className="p-6 sm:p-8">
-                <p className="text-sm leading-7 text-[var(--mb-muted)]">{cat.detail}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
+            <article key={cat.id} id={cat.id} className="grid scroll-mt-24 gap-7 lg:grid-cols-2 lg:items-center lg:gap-16">
+              <Photo
+                name={cat.photo}
+                sizes="(min-width: 1024px) 46vw, 92vw"
+                className={`aspect-[4/3] w-full rounded-2xl object-cover ${i % 2 ? 'lg:order-2' : ''}`}
+              />
+              <div>
+                <h2 className="font-display text-4xl leading-none sm:text-5xl">{cat.title}</h2>
+                <p className="mt-5 max-w-xl text-lg leading-8 text-[var(--mb-muted)]">{cat.detail}</p>
+                <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-1 text-[15px] font-bold sm:gap-x-8 sm:text-base">
                   {cat.items.map((item) => (
-                    <span key={item} className="border border-[var(--mb-line)] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[.12em] text-[var(--mb-ivory-soft)]">
+                    <li key={item} className="border-b border-[var(--mb-line)] py-2">
                       {item}
-                    </span>
+                    </li>
                   ))}
+                </ul>
+                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
+                  <Button onClick={() => openBuilder({ source: 'service', serviceIds: [cat.id] })} variant="outline" testId={`button-service-build-${cat.id}`}>
+                    Add to my event
+                  </Button>
+                  {cat.href && <TextLink href={cat.href}>{cat.id === 'entertainment' ? 'See DJ packages' : 'See every booth'}</TextLink>}
                 </div>
-                <Button
-                  onClick={() => openBuilder({ source: 'service', serviceIds: [cat.id] })}
-                  variant="outline"
-                  testId={`button-service-build-${cat.id}`}
-                  className="mt-7"
-                >
-                  Add to my event
-                </Button>
               </div>
             </article>
           ))}
         </div>
       </section>
-    </main>
-  );
-}
-
-export function ServicesPage() {
-  return (
-    <SiteShell solidHeader>
-      <Inner />
-    </SiteShell>
+      <FinalCta testPrefix="services-final" />
+    </>
   );
 }

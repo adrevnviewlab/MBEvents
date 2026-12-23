@@ -1,11 +1,10 @@
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import {
   motion,
   useMotionValue,
   useSpring,
   useTransform,
-  useReducedMotion,
   type Variants,
 } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -24,21 +23,28 @@ const TILT_SPRING = { stiffness: 150, damping: 15, mass: 1 };
 const BORDER_MASS = { mass: 0.8, stiffness: 220, damping: 26 };
 const BODY_PULL = { mass: 1, stiffness: 180, damping: 24 };
 
-function useCoarsePointer() {
-  if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return window.matchMedia('(pointer: coarse)').matches;
+/** A media query that reads as false while the page is being pre-built. */
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (notify) => {
+      const media = window.matchMedia(query);
+      media.addEventListener('change', notify);
+      return () => media.removeEventListener('change', notify);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }
 
-function useFineHover() {
-  if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-}
+const useCoarsePointer = () => useMedia('(pointer: coarse)');
+const useFineHover = () => useMedia('(hover: hover) and (pointer: fine)');
+const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
 
 const REVEAL_SPRING = { type: 'spring' as const, stiffness: 90, damping: 20, mass: 1 };
 
 /**
  * Scroll-reveal: content eases + rises into view once, as it enters the
- * viewport. Respects reduced-motion. Direction controls the offset axis.
+ * viewport. Reduced motion is handled by the [data-reveal] rule in index.css.
  */
 export function Reveal({
   children,
@@ -53,14 +59,13 @@ export function Reveal({
   y?: number;
   once?: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
-  if (reduceMotion) return <div className={className}>{children}</div>;
   return (
     <motion.div
+      data-reveal
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, amount: 0.25, margin: '0px 0px -10% 0px' }}
+      viewport={{ once, amount: 0.05, margin: '0px 0px -6% 0px' }}
       transition={{ ...REVEAL_SPRING, delay }}
     >
       {children}
@@ -83,14 +88,12 @@ export function RevealGroup({
   stagger?: number;
   once?: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
-  if (reduceMotion) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
       initial="hidden"
       whileInView="show"
-      viewport={{ once, amount: 0.2 }}
+      viewport={{ once, amount: 0.05 }}
       variants={{ show: { transition: { staggerChildren: stagger } } }}
     >
       {children}
@@ -102,6 +105,26 @@ export const revealItem: Variants = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: REVEAL_SPRING },
 };
+
+const revealTags = { div: motion.div, article: motion.article, li: motion.li } as const;
+
+/** One item inside a RevealGroup. */
+export function RevealItem({
+  children,
+  className,
+  as = 'div',
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: keyof typeof revealTags;
+}) {
+  const Tag = revealTags[as];
+  return (
+    <Tag data-reveal variants={revealItem} className={className}>
+      {children}
+    </Tag>
+  );
+}
 
 type SpringCardProps = {
   children: ReactNode;

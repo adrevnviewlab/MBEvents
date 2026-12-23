@@ -1,161 +1,155 @@
 import { useState, type FormEvent } from 'react';
 import { CircleCheck } from 'lucide-react';
-import { brand, faqs, M } from '@/lib/content';
-import { Button, Field, HoneypotField, SectionEyebrow } from '@/components/site/ui';
-import { PageHero, SiteShell, useSiteFunnels } from '@/components/site/Layout';
-import { submitLead } from '@/lib/leads';
-import { faqJsonLd, usePageMeta } from '@/lib/seo';
+import { brand, eventTypes, faqGroups, type EventTypeValue } from '@/lib/content';
+import { FaqList, sectionClass } from '@/components/site/blocks';
+import { PageHero } from '@/components/site/Layout';
+import { useSiteFunnels } from '@/components/site/site-funnels';
+import { Button, Field, HoneypotField, Label, SectionEyebrow, SelectField } from '@/components/site/ui';
+import { normalizeEventType, submitLead, type LeadInput } from '@/lib/leads';
 
-function Inner() {
-  const { openBuilder, openDate } = useSiteFunnels();
+const guestOptions = ['1–50', '50–100', '100–150', '150–250', '250–500', '500+'] as const;
+const emptyForm = { name: '', email: '', phone: '', eventType: '', eventDate: '', guests: '', message: '', website: '' };
+
+function ContactForm() {
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', website: '' });
-  usePageMeta({
-    title: 'Contact',
-    description: `Reach ${brand.short} in Wantagh, NY. Start with a note, Build My Event, or Check My Date — an inquiry does not reserve a night.`,
-    path: '/contact',
-    jsonLd: faqJsonLd(faqs),
-  });
+  const [form, setForm] = useState(emptyForm);
+  const set = (key: keyof typeof emptyForm) => (value: string) => setForm((current) => ({ ...current, [key]: value }));
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
     setSubmitting(true);
     setError('');
     try {
+      const picked = eventTypes.find((type) => type.label === form.eventType);
       await submitLead({
         source: 'contact',
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
-        eventType: 'Other',
+        eventType: normalizeEventType((picked?.value ?? 'Other') as EventTypeValue),
+        eventDate: form.eventDate || null,
+        guestCount: (form.guests || null) as LeadInput['guestCount'],
         notes: form.message.trim(),
         website: form.website,
       });
       setSent(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'We could not send your message. Please try again.');
+      setError(cause instanceof Error ? cause.message : `We could not send your message. Please call ${brand.phone}.`);
     } finally {
       setSubmitting(false);
     }
   };
 
+  if (sent) {
+    return (
+      <div role="status" className="flex min-h-[420px] flex-col items-center justify-center text-center animate-rise">
+        <CircleCheck size={56} strokeWidth={1.4} className="text-[var(--mb-champagne)]" aria-hidden />
+        <h2 className="mt-5 font-display text-4xl">We have your message.</h2>
+        <p className="mt-3 max-w-sm text-base leading-7 text-[var(--mb-muted)]">
+          We’ll reply to {form.email}. In a hurry? Call {brand.phone}.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <main>
-      <PageHero
-        eyebrow="Contact"
-        title={
-          <>
-            Let’s talk about
-            <br />
-            <em className="text-[var(--mb-champagne)]">your night.</em>
-          </>
-        }
-        subtitle="Want MB Events to provide the ultimate sound and lighting experience? Fill out a quick note — or jump into Build My Event / Check My Date."
-        image={`${M}service-planning.jpg`}
-      >
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button onClick={() => openBuilder()} variant="red" testId="button-contact-build">
-            Build my event
-          </Button>
-          <Button onClick={openDate} variant="outline" testId="button-contact-date" showArrow={false}>
-            Check my date
-          </Button>
-        </div>
-      </PageHero>
-
-      <section className="bg-[var(--mb-charcoal)] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.1fr]">
-          <div className="text-[var(--mb-ivory)]">
-            <SectionEyebrow>Say hello</SectionEyebrow>
-            <h2 className="mt-4 font-display text-4xl">We’re based in Wantagh</h2>
-            <div className="mt-8 space-y-5 text-sm leading-7 text-[var(--mb-muted)]">
-              <p>
-                <a href={`tel:${brand.phoneTel}`} className="text-[var(--mb-ivory)] hover:text-[var(--mb-champagne)]">
-                  {brand.phone}
-                </a>
-                <br />
-                Toll free · 855-MBSOUND
-              </p>
-              <p>
-                <a href={`mailto:${brand.email}`} className="text-[var(--mb-ivory)] hover:text-[var(--mb-champagne)]">
-                  {brand.email}
-                </a>
-              </p>
-              <p>
-                {brand.address}
-                <br />
-                {brand.city}
-              </p>
-              <p>{brand.hours}</p>
-              <p className="max-w-sm">{brand.about}</p>
-            </div>
-          </div>
-
-          <div className="border border-[var(--mb-line)] bg-[var(--mb-surface)]/40 p-6 sm:p-8">
-            {sent ? (
-              <div className="flex min-h-[280px] flex-col items-center justify-center text-center animate-rise">
-                <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--mb-champagne)] text-[var(--mb-ink)]">
-                  <CircleCheck size={32} />
-                </div>
-                <h3 className="font-display text-3xl text-[var(--mb-ivory)]">Message received</h3>
-                <p className="mt-3 max-w-sm text-sm text-[var(--mb-muted)]">We’ll get back within one business day.</p>
-              </div>
-            ) : (
-              <form onSubmit={submit} className="relative space-y-5">
-                <h3 className="font-display text-3xl text-[var(--mb-ivory)]">Send a note</h3>
-                <HoneypotField value={form.website} onChange={(v) => setForm((c) => ({ ...c, website: v }))} />
-                <Field label="Name" value={form.name} onChange={(v) => setForm((c) => ({ ...c, name: v }))} required testId="input-contact-name" />
-                <Field label="Email" type="email" value={form.email} onChange={(v) => setForm((c) => ({ ...c, email: v }))} required testId="input-contact-email" />
-                <Field label="Phone" type="tel" value={form.phone} onChange={(v) => setForm((c) => ({ ...c, phone: v }))} testId="input-contact-phone" />
-                <label className="block">
-                  <span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-muted)]">Message</span>
-                  <textarea
-                    data-testid="input-contact-message"
-                    required
-                    value={form.message}
-                    onChange={(e) => setForm((c) => ({ ...c, message: e.target.value }))}
-                    rows={4}
-                    className="mt-2 w-full border border-[var(--mb-line-strong)] bg-[var(--mb-ink)]/40 px-4 py-3 text-sm text-[var(--mb-ivory)] outline-none placeholder:text-[var(--mb-muted)] focus:border-[var(--mb-crimson)]"
-                    placeholder="Date, venue, what you’re dreaming up…"
-                  />
-                </label>
-                <Button type="submit" variant="red" testId="button-contact-submit" disabled={submitting} showArrow={!submitting}>
-                  {submitting ? 'Sending…' : 'Send message'}
-                </Button>
-                {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-              </form>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[var(--mb-ink)] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <SectionEyebrow tone="gold">FAQ</SectionEyebrow>
-          <h2 className="mt-4 font-display text-4xl text-[var(--mb-ivory)] sm:text-5xl">Quick answers</h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {faqs.map((f) => (
-              <details key={f.q} className="group border border-[var(--mb-line)] bg-[var(--mb-surface)]/30 p-5 open:border-[var(--mb-champagne)]/40">
-                <summary className="cursor-pointer list-none font-display text-xl text-[var(--mb-ivory)] marker:content-none">
-                  {f.q}
-                </summary>
-                <p className="mt-3 text-sm leading-7 text-[var(--mb-muted)]">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
+    <form onSubmit={submit} className="relative space-y-5">
+      <h2 className="font-display text-4xl">Send a note</h2>
+      <HoneypotField value={form.website} onChange={set('website')} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Name" value={form.name} onChange={set('name')} required autoComplete="name" testId="input-contact-name" />
+        <Field label="Phone (optional)" type="tel" value={form.phone} onChange={set('phone')} testId="input-contact-phone" />
+      </div>
+      <Field label="Email" type="email" value={form.email} onChange={set('email')} required testId="input-contact-email" />
+      <div className="grid gap-5 sm:grid-cols-3">
+        <SelectField label="Event" value={form.eventType} onChange={set('eventType')} options={eventTypes.map((type) => type.label)} empty="Choose one" testId="input-contact-event" />
+        <Field label="Date" type="date" value={form.eventDate} onChange={set('eventDate')} testId="input-contact-date" />
+        <SelectField label="Guests" value={form.guests} onChange={set('guests')} options={guestOptions} empty="Not sure" testId="input-contact-guests" />
+      </div>
+      <label className="block">
+        <Label>Message</Label>
+        <textarea
+          data-testid="input-contact-message"
+          required
+          maxLength={2000}
+          value={form.message}
+          onChange={(e) => set('message')(e.target.value)}
+          rows={5}
+          className="mt-2 w-full rounded-xl border border-[var(--mb-glass-border)] bg-[var(--mb-glass)] px-4 py-3 text-sm leading-6 text-[var(--mb-ivory)] outline-none placeholder:text-[var(--mb-muted)] focus:border-[var(--mb-champagne)] focus:ring-1 focus:ring-[var(--mb-champagne)]"
+          placeholder="Your venue, what you’d like, any questions"
+        />
+      </label>
+      {error && (
+        <p role="alert" className="border-l-2 border-[var(--mb-crimson)] bg-[var(--mb-crimson)]/15 px-4 py-3 text-base leading-6">
+          {error}
+        </p>
+      )}
+      <Button type="submit" variant="red" testId="button-contact-submit" disabled={submitting} showArrow={!submitting} className="w-full sm:w-auto">
+        {submitting ? 'Sending…' : 'Send message'}
+      </Button>
+      <p className="text-sm leading-6 text-[var(--mb-muted)]">An inquiry does not hold your date. A signed contract and deposit do.</p>
+    </form>
   );
 }
 
 export function ContactPage() {
+  const { openBuilder, openDate } = useSiteFunnels();
   return (
-    <SiteShell solidHeader>
-      <Inner />
-    </SiteShell>
+    <>
+      <PageHero
+        eyebrow="Contact"
+        title="Let’s talk about"
+        accent="your night."
+        subtitle="Call, email, or send a note. If you already have a date, start with that."
+        photo="ballroom-blue"
+        photoAlt="Blue-lit reception room with a DJ booth and two screens"
+      >
+        <Button onClick={() => openBuilder()} variant="red" testId="button-contact-build">
+          Build my event
+        </Button>
+        <Button onClick={openDate} variant="outline" testId="button-contact-date" showArrow={false}>
+          Check my date
+        </Button>
+      </PageHero>
+      <section className={`mb-band-soft ${sectionClass}`}>
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
+          <address className="not-italic">
+            <SectionEyebrow>Reach us directly</SectionEyebrow>
+            <a href={`tel:${brand.phoneTel}`} className="mt-6 block font-display text-4xl hover:text-[var(--mb-champagne)] sm:text-5xl">
+              {brand.phone}
+            </a>
+            <p className="mt-1 text-base text-[var(--mb-muted)]">Toll free, {brand.phoneWord}</p>
+            <a href={`mailto:${brand.email}`} className="mt-7 block break-all text-xl font-bold underline decoration-[var(--mb-line-strong)] underline-offset-8 hover:text-[var(--mb-champagne)]">
+              {brand.email}
+            </a>
+            <p className="mt-8 text-lg leading-8 text-[var(--mb-ivory-soft)]">
+              {brand.address}
+              <br />
+              {brand.city}
+            </p>
+            <p className="mt-2 text-base text-[var(--mb-muted)]">By appointment</p>
+          </address>
+          <div className="mb-card !transform-none p-6 sm:p-9">
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+      <section id="questions" className={`scroll-mt-20 ${sectionClass}`}>
+        <div className="mx-auto max-w-7xl">
+          <SectionEyebrow>Common questions</SectionEyebrow>
+          <h2 className="mt-5 font-display text-5xl leading-none sm:text-6xl">Straight answers.</h2>
+          <div className="mt-12 space-y-14">
+            {faqGroups.map((group) => (
+              <div key={group.title} className="grid gap-5 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
+                <h3 className="font-display text-3xl text-[var(--mb-champagne)]">{group.title}</h3>
+                <FaqList items={group.items} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

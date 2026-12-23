@@ -1,18 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, CalendarDays, CircleCheck, Pin, X } from 'lucide-react';
-import { eventTypes, type EventTypeValue } from '@/lib/content';
+import { affiliates, eventTypes, type EventTypeValue } from '@/lib/content';
+import { useDialog } from '@/components/site/dialog';
 import { Button, Field, HoneypotField, Label } from '@/components/site/ui';
-import { checkDateAvailability, normalizeEventType, submitLead, type DateAvailability } from '@/lib/leads';
+import { checkDateAvailability, normalizeEventType, readableDate, submitLead, type DateAvailability } from '@/lib/leads';
 
-function useEscapeClose(onClose: () => void) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-}
+const todayIso = () => new Date().toLocaleDateString('en-CA');
 
 type DirectoryVenue = {
   id: string;
@@ -50,7 +43,7 @@ function ProgressRail({
           return (
             <span
               key={label}
-              className={`min-w-0 flex-1 truncate text-center font-mono text-[9px] uppercase tracking-[.12em] sm:text-[10px] sm:tracking-[.16em] ${
+              className={`min-w-0 flex-1 truncate text-center font-mono text-[11px] uppercase tracking-[.12em] sm:text-[11px] sm:tracking-[.16em] ${
                 active ? 'text-[var(--mb-ivory)]' : done ? 'text-[var(--mb-champagne)]' : 'text-[var(--mb-muted)]'
               }`}
             >
@@ -72,17 +65,17 @@ const dateStepMeta: Record<DateStep, { label: string; title: string; sub: string
   date: {
     label: 'Date',
     title: 'Is your night open?',
-    sub: 'Pick a date — we’ll check the calendar. No commitment yet.',
+    sub: 'Pick a date and we’ll check the calendar. No commitment yet.',
   },
   type: {
     label: 'Celebrate',
     title: 'What are you celebrating?',
-    sub: 'Tap the one that fits — we’ll tailor the check from here.',
+    sub: 'Pick the one that fits.',
   },
   contact: {
     label: 'Contact',
-    title: 'Almost done — where should we reply?',
-    sub: 'An inquiry does not reserve the date. A specialist will follow up — a date is only reserved after MB Events confirms a booking.',
+    title: 'Where should we reply?',
+    sub: 'An inquiry does not reserve the date. A signed contract and deposit do.',
   },
 };
 
@@ -109,7 +102,7 @@ export function CheckMyDateModal({
     website: '',
   });
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEscapeClose(onClose);
+  const dialogRef = useDialog(onClose);
 
   useEffect(() => () => {
     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
@@ -143,7 +136,7 @@ export function CheckMyDateModal({
   const next = async () => {
     setError('');
     if (current === 'date' && !form.eventDate) {
-      setError('Pick a date so we can check the calendar — a best guess is fine.');
+      setError('Pick a date so we can check the calendar. A best guess is fine.');
       return;
     }
     if (current === 'date') {
@@ -185,12 +178,12 @@ export function CheckMyDateModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--mb-ink)]/70 p-0 backdrop-blur-md sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Check my date">
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-50 flex outline-none items-end justify-center bg-[var(--mb-ink)]/70 p-0 backdrop-blur-md sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Check my date">
       <div className="mb-glass-strong flex max-h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-[var(--mb-glass-border)] shadow-2xl sm:max-h-[90dvh] sm:rounded-3xl">
         <div className="sticky top-0 z-10 border-b border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/40 backdrop-blur-xl">
           <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">
+              <p className="font-mono text-[11px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">
                 Check my date
                 {phase === 'form' ? (current === 'contact' ? ' · Almost done' : ` · ${step + 1} of ${DATE_STEPS.length}`) : ''}
               </p>
@@ -217,12 +210,12 @@ export function CheckMyDateModal({
             <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--mb-champagne)] text-[var(--mb-ink)]">
               <CircleCheck size={38} />
             </div>
-            <p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">Request received</p>
+            <p className="font-mono text-[11px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">Request received</p>
             <h3 className="mt-3 max-w-md font-display text-4xl leading-[1.02] text-[var(--mb-ivory)]">
               {availability?.status === 'reserved' ? 'We’ll follow up about other dates.' : 'We’ll follow up shortly.'}
             </h3>
             <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--mb-muted)]">
-              {availability?.message || `An MB Event Specialist will reach out about ${form.eventDate}.`}
+              {availability?.message || `We’ll reach out about ${readableDate(form.eventDate)}.`}
               {' '}Your inquiry does not reserve the date. Want to keep shaping the night while you wait?
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -264,14 +257,17 @@ export function CheckMyDateModal({
                     <input
                       data-testid="input-date-check-date"
                       type="date"
+                      aria-label="Event date"
                       required
+                      min={todayIso()}
                       value={form.eventDate}
                       onChange={(e) => {
                         const value = e.target.value;
                         setForm((c) => ({ ...c, eventDate: value }));
                         setAvailability(null);
                         setError('');
-                        if (value) {
+                        // Typing a year passes through dates like 0002-06-12, so wait for a real one.
+                        if (value >= todayIso()) {
                           if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
                           autoAdvanceRef.current = setTimeout(() => {
                             void loadAvailability(value).then((result) => {
@@ -345,7 +341,7 @@ export function CheckMyDateModal({
               )}
             </div>
 
-            <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/45 px-5 py-4 backdrop-blur-xl sm:px-7">
+            <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/95 px-5 py-4 sm:px-7">
               {step > 0 ? (
                 <button
                   type="button"
@@ -353,7 +349,7 @@ export function CheckMyDateModal({
                     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
                     setStep((s) => s - 1);
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-muted)] hover:text-[var(--mb-ivory)]"
                 >
                   <ArrowLeft size={14} /> Back
                 </button>
@@ -386,7 +382,7 @@ export function FindVenueModal({
 }) {
   const [query, setQuery] = useState('');
   const [venues, setVenues] = useState<DirectoryVenue[] | null>(null);
-  useEscapeClose(onClose);
+  const dialogRef = useDialog(onClose);
   useEffect(() => {
     let gone = false;
     fetch('/api/venues')
@@ -405,13 +401,13 @@ export function FindVenueModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--mb-ink)]/90 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Find a venue">
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-50 flex outline-none items-end justify-center bg-[var(--mb-ink)]/90 p-0 backdrop-blur-sm sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Find a venue">
       <div className="mb-glass-strong flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-[var(--mb-glass-border)] shadow-2xl sm:max-h-[90dvh] sm:rounded-3xl">
         <div className="sticky top-0 z-10 border-b border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/40 px-5 py-4 backdrop-blur-xl sm:px-7">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">Find a venue</p>
-              <h2 className="font-display text-3xl text-[var(--mb-ivory)]">Published rooms</h2>
+              <p className="font-mono text-[11px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">Find a venue</p>
+              <h2 className="font-display text-3xl text-[var(--mb-ivory)]">Tell us about your room</h2>
             </div>
             <button data-testid="button-close-venue" onClick={onClose} className="rounded-full p-2 text-[var(--mb-ivory)] hover:bg-[var(--mb-elevated)]" aria-label="Close">
               <X size={20} />
@@ -423,7 +419,8 @@ export function FindVenueModal({
               data-testid="input-venue-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search published venues…"
+              aria-label="Venue name or town"
+              placeholder="Venue name or town"
               className="h-12 w-full border border-[var(--mb-line-strong)] bg-[var(--mb-ink)]/40 pl-10 pr-4 text-sm text-[var(--mb-ivory)] outline-none placeholder:text-[var(--mb-muted)] focus:border-[var(--mb-champagne)]"
             />
           </div>
@@ -432,10 +429,10 @@ export function FindVenueModal({
           {venues === null && <p className="text-sm text-[var(--mb-muted)]">Loading venues…</p>}
           {venues && filtered.length === 0 && (
             <div className="border border-dashed border-[var(--mb-line)] px-6 py-12 text-center">
-              <p className="font-display text-2xl text-[var(--mb-ivory)]">No matches yet</p>
-              <p className="mt-2 text-sm text-[var(--mb-muted)]">Tell us what you’re looking for — we’ll help match a room.</p>
+              <p className="font-display text-2xl text-[var(--mb-ivory)]">{query ? `Ask us about “${query}”` : 'Have a venue, or need one?'}</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--mb-muted)]">Type a venue or town above, then tell us your date and guest count. We work with {affiliates[0].name} in East Rockaway regularly, and we can help you look for a room.</p>
               <Button onClick={() => onRequest({ venueName: query || 'Looking for a venue' })} variant="red" testId="button-venue-empty-request" className="mt-6">
-                Request venue help
+                Continue
               </Button>
             </div>
           )}
@@ -453,10 +450,10 @@ export function FindVenueModal({
                 <div className="h-28 w-28 shrink-0 bg-[var(--mb-elevated)] sm:h-32 sm:w-40" />
               )}
               <div className="flex flex-1 flex-col justify-center py-3 pr-4">
-                <p className="font-mono text-[9px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{v.area || 'Long Island'}</p>
+                <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{v.area || 'Long Island'}</p>
                 <h3 className="mt-1 font-display text-2xl text-[var(--mb-ivory)]">{v.name}</h3>
                 <p className="mt-1 text-xs text-[var(--mb-muted)]">{v.capacity ? `${v.capacity} guests` : v.description || 'Request details'}</p>
-                <span className="mt-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-[var(--mb-champagne)] opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="mt-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--mb-champagne)] opacity-0 transition-opacity group-hover:opacity-100">
                   Request info →
                 </span>
               </div>

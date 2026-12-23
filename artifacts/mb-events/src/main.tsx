@@ -1,17 +1,18 @@
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot, type RootOptions } from 'react-dom/client';
 
 import App from './App';
-import { ErrorBoundary } from '@/components/error-boundary';
 
 import './index.css';
 
-createRoot(document.getElementById('root')!, {
+const options: RootOptions = {
   // Keeps caught errors off reportError(), which would raise the dev overlay.
   onCaughtError: (error, errorInfo) => {
     console.error(error, errorInfo.componentStack);
   },
-}).render(
-  <ErrorBoundary>
-    <App />
-  </ErrorBoundary>,
-);
+};
+
+const root = document.getElementById('root')!;
+
+// The build writes each page's HTML ahead of time. `pnpm dev` starts empty.
+if (root.firstElementChild) hydrateRoot(root, <App />, options);
+else createRoot(root, options).render(<App />);

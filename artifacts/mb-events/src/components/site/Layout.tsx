@@ -1,74 +1,48 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Menu, X } from 'lucide-react';
+import { Menu, Phone, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { A, brand, type EventTypeValue, type ExperienceId, type LeadSource } from '@/lib/content';
+import { A, brand, photoUrlSmall } from '@/lib/content';
 import { BuildMyEventWizard, CheckMyDateModal, FindVenueModal } from '@/components/site/funnels';
+import { AwardsStrip, Photo } from '@/components/site/blocks';
+import { FunnelsContext, type BuilderOptions, type SiteFunnels } from '@/components/site/site-funnels';
+import { SectionEyebrow } from '@/components/site/ui';
 import { captureLeadAttribution } from '@/lib/leads';
+import type { PhotoName } from '@/lib/photos';
 
-type BuilderState = {
-  source: LeadSource;
-  selectedType?: EventTypeValue;
-  experienceId?: ExperienceId;
-  serviceIds?: string[];
-  venueName?: string;
-  venueId?: string;
-  vendorId?: string;
-  eventDate?: string;
-  eventDateUnknown?: boolean;
-  note?: string;
-} | null;
-
-type SiteFunnels = {
-  openBuilder: (opts?: {
-    source?: LeadSource;
-    selectedType?: EventTypeValue;
-    experienceId?: ExperienceId;
-    serviceIds?: string[];
-    venueName?: string;
-    venueId?: string;
-    vendorId?: string;
-    eventDate?: string;
-    eventDateUnknown?: boolean;
-    note?: string;
-  }) => void;
-  openDate: () => void;
-  openVenue: () => void;
-};
-
-const FunnelsContext = createContext<SiteFunnels | null>(null);
-
-export function useSiteFunnels() {
-  const ctx = useContext(FunnelsContext);
-  if (!ctx) throw new Error('useSiteFunnels must be used within SiteShell');
-  return ctx;
-}
-
-const navLinks = [
-  { href: '/experiences', label: 'Experiences' },
+export const navLinks = [
   { href: '/services', label: 'Services' },
-  { href: '/venues', label: 'Venues' },
+  { href: '/packages', label: 'Packages' },
+  { href: '/photo-booths', label: 'Photo Booths' },
   { href: '/gallery', label: 'Real Events' },
+  { href: '/reviews', label: 'Reviews' },
   { href: '/contact', label: 'Contact' },
 ];
 
-const secondaryLinks = [
+const eventLinks = [
   { href: '/weddings', label: 'Weddings' },
   { href: '/sweet-16', label: 'Sweet 16s' },
-  { href: '/about', label: 'About Us' },
-  { href: '/partners', label: 'Partners' },
-  { href: '/stories/rob-krista', label: 'Featured story' },
+  { href: '/quinceanera', label: 'Quinceañeras' },
+  { href: '/mitzvah', label: 'Bar & Bat Mitzvahs' },
+  { href: '/birthday', label: 'Birthdays' },
+  { href: '/corporate', label: 'Corporate' },
+  { href: '/school', label: 'School Events' },
+  { href: '/private-party', label: 'Private Parties' },
 ];
+
+const moreLinks = [
+  { href: '/about', label: 'About Us' },
+  { href: '/experiences', label: 'Experiences' },
+  { href: '/venues', label: 'Venues' },
+  { href: '/partners', label: 'Partners' },
+  { href: '/areas', label: 'Areas We Serve' },
+];
+
+const testName = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
 
 const CTA_SPRING = { type: 'spring' as const, stiffness: 420, damping: 17, mass: 0.8 };
 
-export function SiteHeader({
-  onDate,
-  solid = false,
-}: {
-  onDate: () => void;
-  solid?: boolean;
-}) {
+export function SiteHeader({ onDate }: { onDate: () => void }) {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [location] = useLocation();
@@ -80,35 +54,60 @@ export function SiteHeader({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const headerBase = solid
-    ? 'relative border-b border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl'
-    : `fixed inset-x-0 top-0 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-500 ${
-        scrolled
-          ? 'border-b border-white/12 bg-white/[0.06] shadow-[0_10px_40px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-2xl'
-          : 'border-b border-white/[0.06] bg-white/[0.03] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-xl'
-      }`;
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenu(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
+
+  const isCurrent = (href: string) => location === href || location.startsWith(`${href}/`);
+  const mobileLink = (l: { href: string; label: string }, className: string) => (
+    <Link
+      key={l.href}
+      href={l.href}
+      data-testid={`link-mobile-${testName(l.label)}`}
+      onClick={() => setMenu(false)}
+      aria-current={isCurrent(l.href) ? 'page' : undefined}
+      className={`${className} ${isCurrent(l.href) ? 'text-[var(--mb-champagne)]' : 'text-[var(--mb-ivory)]'} active:text-[var(--mb-champagne)]`}
+    >
+      {l.label}
+    </Link>
+  );
 
   return (
-    <header className={`${headerBase} z-40 supports-[backdrop-filter]:bg-white/[0.04]`}>
-      <div className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-[padding] duration-500 sm:px-8 lg:px-12 ${scrolled && !solid ? 'py-3' : 'py-5'}`}>
-        <Link data-testid="link-home-logo" href="/" className="flex items-center">
-          <img src={`${A}mb-events-logo.png`} alt={brand.name} className={`w-auto object-contain transition-[height] duration-500 ${scrolled && !solid ? 'h-8 sm:h-9' : 'h-10 sm:h-12'}`} />
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-500 ${
+        menu
+          ? 'border-white/12 bg-[var(--mb-ink)]'
+          : scrolled
+            ? 'border-white/12 bg-[var(--mb-ink)]/85 backdrop-blur-2xl'
+            : 'border-transparent bg-gradient-to-b bg-no-repeat from-[var(--mb-ink)]/80 to-transparent'
+      }`}
+    >
+      <div className={`mx-auto flex max-w-[86rem] items-center justify-between gap-6 px-5 transition-[padding] duration-500 sm:px-8 lg:px-12 ${scrolled ? 'py-3' : 'py-5'}`}>
+        <Link data-testid="link-home-logo" href="/" className="flex shrink-0 items-center" onClick={() => setMenu(false)}>
+          <img src={`${A}mb-events-logo.png`} width={392} height={57} alt={`${brand.name}, home`} className="h-8 w-auto sm:h-9" />
         </Link>
-        <nav className="hidden items-center gap-6 xl:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
           {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              data-testid={`link-nav-${l.label.toLowerCase()}`}
-              className={`text-[10px] font-extrabold uppercase tracking-[.18em] transition-colors hover:text-[var(--mb-champagne)] ${
-                location === l.href || location.startsWith(l.href + '/')
-                  ? 'text-[var(--mb-champagne)]'
-                  : 'text-[var(--mb-ivory-soft)]'
+              data-testid={`link-nav-${testName(l.label)}`}
+              aria-current={isCurrent(l.href) ? 'page' : undefined}
+              className={`whitespace-nowrap text-[13px] font-bold transition-colors hover:text-[var(--mb-champagne)] ${
+                isCurrent(l.href) ? 'text-[var(--mb-champagne)]' : 'text-[var(--mb-ivory)]'
               }`}
             >
               {l.label}
             </Link>
           ))}
+          <a href={`tel:${brand.phoneTel}`} data-testid="link-header-phone" className="whitespace-nowrap text-[13px] font-bold text-[var(--mb-champagne)] hover:text-[var(--mb-ivory)]">
+            {brand.phone}
+          </a>
           <motion.button
             data-testid="button-header-date"
             type="button"
@@ -116,12 +115,12 @@ export function SiteHeader({
             whileHover={{ y: -2, scale: 1.04 }}
             whileTap={{ scale: 0.95 }}
             transition={CTA_SPRING}
-            className="rounded-full border border-white/20 bg-white/12 px-5 py-2.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--mb-ivory)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md transition-colors hover:border-[var(--mb-champagne)]/50 hover:bg-[var(--mb-champagne)] hover:text-[var(--mb-ink)]"
+            className="whitespace-nowrap rounded-full bg-[var(--mb-champagne)] px-5 py-2.5 text-[13px] font-extrabold text-[var(--mb-ink)] transition-colors hover:bg-[var(--mb-ivory)]"
           >
             Check my date
           </motion.button>
         </nav>
-        <motion.button data-testid="button-mobile-menu" type="button" whileTap={{ scale: 0.85 }} onClick={() => setMenu(!menu)} className="text-[var(--mb-ivory)] xl:hidden" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu}>
+        <motion.button data-testid="button-mobile-menu" type="button" whileTap={{ scale: 0.85 }} onClick={() => setMenu(!menu)} className="-mr-2.5 flex h-11 w-11 items-center justify-center text-[var(--mb-ivory)] xl:hidden" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu}>
           <motion.span animate={{ rotate: menu ? 90 : 0 }} transition={CTA_SPRING} className="inline-flex">
             {menu ? <X /> : <Menu />}
           </motion.span>
@@ -129,139 +128,158 @@ export function SiteHeader({
       </div>
       <AnimatePresence initial={false}>
         {menu && (
-          <motion.div
+          <motion.nav
             key="mobile-menu"
+            aria-label="Main"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }}
-            className="overflow-hidden border-t border-white/10 bg-white/[0.05] backdrop-blur-2xl xl:hidden"
+            className="overflow-hidden border-t border-white/10 bg-[var(--mb-ink)] xl:hidden"
           >
-            <motion.div
-              variants={{ open: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } } }}
-              initial="closed"
-              animate="open"
-              className="px-5 pb-6 pt-3"
-            >
-              {navLinks.map((l) => (
-                <motion.div
-                  key={l.href}
-                  variants={{ closed: { opacity: 0, x: -16 }, open: { opacity: 1, x: 0 } }}
-                  transition={{ type: 'spring', stiffness: 340, damping: 26 }}
-                >
-                  <Link
-                    href={l.href}
-                    data-testid={`link-mobile-${l.label.toLowerCase()}`}
-                    onClick={() => setMenu(false)}
-                    className="block border-b border-[var(--mb-line)] py-4 text-xs font-bold uppercase tracking-widest text-[var(--mb-ivory)] transition-colors active:text-[var(--mb-champagne)]"
-                  >
-                    {l.label}
-                  </Link>
-                </motion.div>
-              ))}
-              <motion.button variants={{ closed: { opacity: 0, y: 10 }, open: { opacity: 1, y: 0 } }} whileTap={{ scale: 0.97 }} data-testid="button-mobile-date" type="button" onClick={() => { setMenu(false); onDate(); }} className="mt-5 w-full rounded-full bg-[var(--mb-champagne)] py-4 text-xs font-extrabold uppercase tracking-widest text-[var(--mb-ink)] transition-colors hover:bg-[var(--mb-ivory)]">
-                Check my date
-              </motion.button>
-            </motion.div>
-          </motion.div>
+            <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain px-5 pb-32 pt-2 sm:px-8">
+              {navLinks.map((l) => mobileLink(l, 'block border-b border-[var(--mb-line)] py-3.5 font-display text-2xl'))}
+              <div className="mt-6 grid grid-cols-2 gap-x-6">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">Events</p>
+                  <div className="mt-1">{eventLinks.map((l) => mobileLink(l, 'flex min-h-11 items-center text-[15px]'))}</div>
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">More</p>
+                  <div className="mt-1">
+                    {moreLinks.map((l) => mobileLink(l, 'flex min-h-11 items-center text-[15px]'))}
+                    <a href="/planner" className="flex min-h-11 items-center text-[15px]">Client planner</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>
   );
 }
 
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="font-mono text-[11px] uppercase tracking-[.16em] text-[var(--mb-champagne)]">{title}</p>
+      <div className="mt-3 flex flex-col">{children}</div>
+    </div>
+  );
+}
+
+const footerLink = 'inline-flex min-h-11 md:min-h-9 items-center text-[15px] text-white/80 hover:text-[var(--mb-champagne)]';
+
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/40 px-5 py-12 text-[var(--mb-ivory)] backdrop-blur-2xl sm:px-8 lg:px-12">
-      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <img src={`${A}mb-events-logo.png`} alt={brand.name} className="h-12 w-auto" />
-          <p className="mt-5 max-w-xs text-sm leading-6 text-[var(--mb-muted)]">
-            Entertainment and production for the moments you’ll talk about for years.
-          </p>
-        </div>
-        <div>
-          <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">
-            <span className="h-px w-6 bg-[var(--mb-champagne)]" aria-hidden />
-            Explore
-          </p>
-          <div className="mt-4 flex flex-col gap-2">
-            {[...navLinks, ...secondaryLinks].map((l) => (
-              <Link key={l.href} href={l.href} className="text-sm text-white/75 hover:text-[var(--mb-champagne)]">
-                {l.label}
-              </Link>
-            ))}
-            <a href="/planner" className="text-sm text-white/75 hover:text-[var(--mb-champagne)]">Client planner</a>
+    <footer className="border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/60 px-5 pb-32 pt-14 text-[var(--mb-ivory)] sm:px-8 lg:px-12 xl:pb-10">
+      <div className="mx-auto max-w-7xl">
+        <AwardsStrip className="border-b border-[var(--mb-line-strong)] pb-12" />
+        <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
+            <img src={`${A}mb-events-logo.png`} width={392} height={57} alt={brand.name} loading="lazy" className="h-9 w-auto" />
+            <p className="mt-5 max-w-xs text-[15px] leading-7 text-[var(--mb-muted)]">
+              DJ, MC, lighting, LED floors, and photo booths. Fully licensed and insured. Based in Wantagh, working across Long Island and the Tri-State area.
+            </p>
+            <address className="mt-5 text-[15px] not-italic leading-7 text-white/80">
+              <a data-testid="link-footer-phone" href={`tel:${brand.phoneTel}`} className="block hover:text-[var(--mb-champagne)]">
+                {brand.phone} · {brand.phoneWord}
+              </a>
+              <a data-testid="link-footer-email" href={`mailto:${brand.email}`} className="block break-all hover:text-[var(--mb-champagne)]">
+                {brand.email}
+              </a>
+              {brand.address}, {brand.city}
+            </address>
           </div>
+          <FooterColumn title="Events">
+            {eventLinks.map((l) => (
+              <Link key={l.href} href={l.href} className={footerLink}>{l.label}</Link>
+            ))}
+          </FooterColumn>
+          <FooterColumn title="What we do">
+            {navLinks.slice(0, 5).map((l) => (
+              <Link key={l.href} href={l.href} className={footerLink}>{l.label}</Link>
+            ))}
+            <Link href="/experiences" className={footerLink}>Experiences</Link>
+          </FooterColumn>
+          <FooterColumn title="Company">
+            {moreLinks.filter((l) => l.href !== '/experiences').map((l) => (
+              <Link key={l.href} href={l.href} className={footerLink}>{l.label}</Link>
+            ))}
+            <Link href="/contact" className={footerLink}>Contact</Link>
+            <a href="/planner" className={footerLink}>Client planner</a>
+          </FooterColumn>
         </div>
-        <div>
-          <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">
-            <span className="h-px w-6 bg-[var(--mb-champagne)]" aria-hidden />
-            Say hello
-          </p>
-          <a data-testid="link-footer-phone" href={`tel:${brand.phoneTel}`} className="mt-4 block text-sm text-white/80 hover:text-[var(--mb-champagne)]">
-            {brand.phone}
-          </a>
-          <a data-testid="link-footer-email" href={`mailto:${brand.email}`} className="mt-2 block break-all text-sm text-white/80 hover:text-[var(--mb-champagne)]">
-            {brand.email}
-          </a>
+        <div className="mt-12 flex flex-col justify-between gap-2 border-t border-[var(--mb-line)] pt-5 text-sm text-[var(--mb-muted)] sm:flex-row">
+          <span suppressHydrationWarning>© {new Date().getFullYear()} {brand.name}</span>
+          <Link href="/privacy" className="hover:text-[var(--mb-champagne)]">Privacy policy</Link>
         </div>
-        <div>
-          <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.2em] text-[var(--mb-champagne)]">
-            <span className="h-px w-6 bg-[var(--mb-champagne)]" aria-hidden />
-            Based in Wantagh
-          </p>
-          <p className="mt-4 max-w-[220px] text-sm leading-6 text-[var(--mb-muted)]">
-            {brand.address}
-            <br />
-            {brand.city}
-          </p>
-        </div>
-      </div>
-      <div className="mx-auto mt-12 flex max-w-7xl flex-col justify-between gap-3 border-t border-[var(--mb-line)] pt-5 font-mono text-[9px] uppercase tracking-[.16em] text-white/35 sm:flex-row">
-        <span>© {new Date().getFullYear()} {brand.short}</span>
-        <span>Make a night of it.</span>
       </div>
     </footer>
   );
 }
 
+/** Top of every inside page: words on the left, a real photo on the right. */
 export function PageHero({
   eyebrow,
   title,
+  accent,
   subtitle,
-  image,
+  photo,
+  photoAlt = '',
+  photoClass = 'object-center',
   children,
 }: {
   eyebrow: string;
-  title: ReactNode;
+  title: string;
+  accent?: string;
   subtitle?: string;
-  image?: string;
+  photo?: PhotoName;
+  photoAlt?: string;
+  photoClass?: string;
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden px-5 pb-16 pt-32 text-[var(--mb-ivory)] sm:px-8 sm:pb-20 sm:pt-36 lg:px-12">
-      {image && (
+    <section className="relative overflow-hidden px-5 pb-16 pt-28 text-[var(--mb-ivory)] sm:px-8 sm:pt-36 lg:px-12 lg:pb-24">
+      {photo && (
         <div className="absolute inset-0" aria-hidden>
-          <img src={image} alt="" className="h-full w-full object-cover opacity-40" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--mb-ink)]/90 via-[var(--mb-ink)]/70 to-[var(--mb-ink)]/35 backdrop-blur-[2px]" />
+          <img src={photoUrlSmall(photo)} alt="" className="h-full w-full scale-125 object-cover opacity-35 blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[var(--mb-ink)]/50 via-[var(--mb-ink)]/60 to-[var(--mb-ink)]" />
         </div>
       )}
-      <div className="relative mx-auto max-w-7xl">
-        <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.22em] text-[var(--mb-champagne)]">
-          <span className="h-px w-8 bg-[var(--mb-champagne)]" aria-hidden />
-          {eyebrow}
-        </p>
-        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[.94] sm:text-7xl">{title}</h1>
-        {subtitle && <p className="mt-6 max-w-xl text-sm leading-7 text-[var(--mb-ivory-soft)]">{subtitle}</p>}
-        {children && <div className="mt-8">{children}</div>}
+      <div className={`relative mx-auto grid max-w-7xl items-center gap-10 ${photo ? 'lg:grid-cols-[1.05fr_1fr] lg:gap-16' : ''}`}>
+        <div>
+          <SectionEyebrow>{eyebrow}</SectionEyebrow>
+          <h1 className="mt-5 text-balance font-display text-5xl leading-[.98] sm:text-6xl xl:text-7xl">
+            {title}
+            {accent && (
+              <>
+                {' '}
+                <em className="block text-[var(--mb-champagne)]">{accent}</em>
+              </>
+            )}
+          </h1>
+          {subtitle && <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--mb-ivory-soft)]">{subtitle}</p>}
+          {children && <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>}
+        </div>
+        {photo && (
+          <Photo
+            name={photo}
+            alt={photoAlt}
+            eager
+            sizes="(min-width: 1024px) 46vw, 92vw"
+            className={`aspect-[4/3] w-full rounded-2xl border border-white/12 object-cover shadow-[0_40px_80px_-30px_rgba(0,0,0,.8)] ${photoClass}`}
+          />
+        )}
       </div>
     </section>
   );
 }
 
-export function SiteShell({ children, solidHeader = false }: { children: ReactNode; solidHeader?: boolean }) {
-  const [builder, setBuilder] = useState<BuilderState>(null);
+/** Header, footer, and pop-ups around every page. */
+export function SiteShell({ children }: { children: ReactNode }) {
+  const [builder, setBuilder] = useState<BuilderOptions | null>(null);
   const [dateCheck, setDateCheck] = useState(false);
   const [venueModal, setVenueModal] = useState(false);
 
@@ -272,18 +290,7 @@ export function SiteShell({ children, solidHeader = false }: { children: ReactNo
   const openBuilder: SiteFunnels['openBuilder'] = (opts = {}) => {
     setDateCheck(false);
     setVenueModal(false);
-    setBuilder({
-      source: opts.source ?? 'website_builder',
-      selectedType: opts.selectedType,
-      experienceId: opts.experienceId,
-      serviceIds: opts.serviceIds,
-      venueName: opts.venueName,
-      venueId: opts.venueId,
-      vendorId: opts.vendorId,
-      eventDate: opts.eventDate,
-      eventDateUnknown: opts.eventDateUnknown,
-      note: opts.note,
-    });
+    setBuilder({ ...opts, source: opts.source ?? 'website_builder' });
   };
   const openDate = () => {
     setBuilder(null);
@@ -301,22 +308,30 @@ export function SiteShell({ children, solidHeader = false }: { children: ReactNo
       <div className="mb-site relative min-h-screen overflow-x-hidden bg-transparent">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-[var(--mb-champagne)] focus:px-4 focus:py-2 focus:text-[10px] focus:font-extrabold focus:uppercase focus:tracking-[.16em] focus:text-[var(--mb-ink)]"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:bg-[var(--mb-champagne)] focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-[var(--mb-ink)]"
         >
           Skip to main content
         </a>
-        <SiteHeader onDate={openDate} solid={solidHeader} />
-        <div id="main-content" className="pb-24 xl:pb-0">{children}</div>
+        <SiteHeader onDate={openDate} />
+        <main id="main-content" tabIndex={-1} className="outline-none">{children}</main>
         <SiteFooter />
         {!builder && !dateCheck && !venueModal && (
         <motion.div
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30, delay: 0.15 }}
-          className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/55 p-3 backdrop-blur-2xl xl:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-[var(--mb-glass-border)] bg-[var(--mb-ink)]/85 p-3 backdrop-blur-2xl xl:hidden"
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <motion.button whileTap={{ scale: 0.96 }} data-testid="button-sticky-date" type="button" onClick={openDate} className="w-full rounded-full bg-[var(--mb-champagne)] py-3.5 text-[10px] font-extrabold uppercase tracking-[.14em] text-[var(--mb-ink)] transition-colors hover:bg-[var(--mb-ivory)]">
+          <a
+            data-testid="link-sticky-call"
+            href={`tel:${brand.phoneTel}`}
+            className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--mb-champagne)]/50 text-sm font-extrabold text-[var(--mb-ivory)]"
+          >
+            <Phone size={16} aria-hidden />
+            Call us
+          </a>
+          <motion.button whileTap={{ scale: 0.96 }} data-testid="button-sticky-date" type="button" onClick={openDate} className="min-h-12 flex-[1.4] rounded-full bg-[var(--mb-champagne)] text-sm font-extrabold text-[var(--mb-ink)]">
             Check my date
           </motion.button>
         </motion.div>

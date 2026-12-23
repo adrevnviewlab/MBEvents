@@ -1,4 +1,15 @@
-import type { EventTypeValue } from './content';
+import { brand, type EventTypeValue } from './content';
+
+const OFFLINE_MESSAGE = `We couldn’t reach our office just now. Please try again in a minute, or call ${brand.phone}.`;
+
+/** fetch, but with a message a guest can act on when the connection fails. */
+async function request(url: string, init: RequestInit) {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new Error(OFFLINE_MESSAGE);
+  }
+}
 
 export type LeadSource = 'builder' | 'availability' | 'venue' | 'contact' | 'blueprint';
 
@@ -116,20 +127,25 @@ export type DateAvailability = {
   timezone: string;
 };
 
+/** "2027-07-11" becomes "Sunday, July 11, 2027". */
+export const readableDate = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
 export async function checkDateAvailability(date: string): Promise<DateAvailability> {
-  const response = await fetch(`/api/availability?date=${encodeURIComponent(date)}`, {
+  const response = await request(`/api/availability?date=${encodeURIComponent(date)}`, {
     credentials: 'same-origin',
   });
   const body = (await response.json().catch(() => null)) as DateAvailability | { error?: string } | null;
   if (!response.ok || !body || !('status' in body)) {
-    throw new Error((body && 'error' in body && body.error) || 'We could not check that date. Please try again.');
+    throw new Error((body && 'error' in body && body.error) || `We could not check that date. Please try again, or call ${brand.phone}.`);
   }
-  return body;
+  // The calendar answers with a computer-style date. Show guests a normal one.
+  return { ...body, message: body.message.replaceAll(date, readableDate(date)) };
 }
 
 export async function submitLead(input: LeadInput): Promise<{ leadId?: string }> {
   const attr = leadAttribution();
-  const response = await fetch('/api/leads', {
+  const response = await request('/api/leads', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
@@ -155,5 +171,5 @@ function leadError(body: unknown) {
     }
   }
   if (body && typeof body === 'object' && 'error' in body && typeof body.error === 'string' && body.error) return body.error;
-  return 'We could not send your request. Please try again.';
+  return `We could not send your request. Please try again, or call ${brand.phone}.`;
 }
