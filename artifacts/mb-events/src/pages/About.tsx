@@ -1,7 +1,8 @@
 import { brand } from '@/lib/content';
-import { Awards, FinalCta, Photo, sectionClass } from '@/components/site/blocks';
+import { Awards, FinalCta, sectionClass } from '@/components/site/blocks';
+import { Film, FilmToggle } from '@/components/site/film';
 import { PageHero } from '@/components/site/Layout';
-import { Reveal, RevealGroup, RevealItem } from '@/components/site/motion';
+import { RevealGroup, RevealItem } from '@/components/site/motion';
 import { useSiteFunnels } from '@/components/site/site-funnels';
 import { Button, TextLink } from '@/components/site/ui';
 
@@ -30,9 +31,13 @@ export function AboutPage() {
       </PageHero>
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
-          <Reveal>
-            <Photo name="hora-lift" alt="Man lifted on a chair above a clapping crowd" sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[4/3] w-full rounded-2xl object-cover" />
-          </Reveal>
+          <figure>
+            <div className="relative aspect-[30/17] overflow-hidden rounded-2xl border border-[var(--mb-line-strong)]">
+              <Film name="rob-angelica" />
+              <FilmToggle className="absolute bottom-3 right-3 z-10" />
+            </div>
+            <figcaption className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">Rob and Angelica with the MB crew on their wedding night.</figcaption>
+          </figure>
           <div>
             <h2 className="font-display text-4xl leading-[1.02] sm:text-5xl">It’s about you, not about us.</h2>
             <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--mb-ivory-soft)]">{brand.goal}</p>
@@ -49,7 +54,7 @@ export function AboutPage() {
       <section className={sectionClass}>
         <div className="mx-auto max-w-7xl">
           <h2 className="max-w-2xl font-display text-4xl leading-[1.02] sm:text-5xl">What you can count on.</h2>
-          <RevealGroup className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2" stagger={0.06}>
+          <RevealGroup className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2">
             {promises.map(([title, text]) => (
               <RevealItem key={title} className="border-t border-[var(--mb-champagne)]/60 pt-5">
                 <h3 className="text-xl font-bold">{title}</h3>

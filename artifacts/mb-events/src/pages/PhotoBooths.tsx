@@ -14,7 +14,8 @@ export function PhotoBoothsPage() {
         eyebrow="Photo booths & 3D rooms"
         title="Something to take home"
         accent="besides the cake."
-        subtitle="Five booths and custom 3D rooms. Prints for the guest book, and photos sent straight to your guests’ phones."
+        subtitle="Six booths, an audio guest book, and custom 3D rooms. Prints for the guest book, and photos sent straight to your guests’ phones."
+        film="mbot"
         photo="mirror-booth-group"
         photoAlt="Wedding party striking poses for a mirror booth photo"
       >
@@ -27,11 +28,11 @@ export function PhotoBoothsPage() {
       </PageHero>
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto max-w-7xl">
-          <SectionHeading eyebrow="Pick your booth" title="Six ways to" accent="get the picture." />
-          <RevealGroup className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" stagger={0.06}>
+          <SectionHeading eyebrow="Pick your booth" title="Eight ways to" accent="get the picture." />
+          <RevealGroup className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {photoBooths.map((booth) => (
               <RevealItem as="article" key={booth.id} className="mb-card flex flex-col overflow-hidden">
-                <Photo name={booth.photo} alt={`${booth.name} at an MB Events party`} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full object-cover" />
+                <Photo name={booth.photo} alt={`${booth.name} at an MB Events party`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="font-display text-3xl">{booth.name}</h3>
                   <p className="mb-5 mt-2 text-base leading-7 text-[var(--mb-muted)]">{booth.text}</p>

@@ -16,6 +16,7 @@ import {
 } from '@/lib/content';
 import { photoSizes, type PhotoName } from '@/lib/photos';
 import { Film } from '@/components/site/film';
+import { fetchEarly } from '@/lib/early';
 import { Reveal, RevealGroup, RevealItem } from '@/components/site/motion';
 import { useSiteFunnels } from '@/components/site/site-funnels';
 import { Button, SectionEyebrow, TextLink } from '@/components/site/ui';
@@ -41,6 +42,7 @@ export function Photo({
   const smallWidth = height > width ? 720 : Math.min(width, 800);
   return (
     <img
+      ref={eager ? undefined : fetchEarly}
       src={photoUrl(name)}
       srcSet={smallWidth < width ? `${photoUrlSmall(name)} ${smallWidth}w, ${photoUrl(name)} ${width}w` : undefined}
       sizes={smallWidth < width ? sizes : undefined}
@@ -108,7 +110,7 @@ export function Awards({ id = 'awards' }: { id?: string }) {
           accent="six years in a row."
           text="Every year from 2018 to 2023. Tap a badge to see our page on LIWeddings.com."
         />
-        <RevealGroup className="mt-12 grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-6" stagger={0.06}>
+        <RevealGroup className="mt-12 grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-6">
           {liWeddingsYears.map((year) => (
             <RevealItem key={year}>
               <a
@@ -123,7 +125,7 @@ export function Awards({ id = 'awards' }: { id?: string }) {
             </RevealItem>
           ))}
         </RevealGroup>
-        <RevealGroup className="mt-12 grid grid-cols-2 overflow-hidden rounded-2xl border border-[var(--mb-line-strong)] lg:grid-cols-4" stagger={0.06}>
+        <RevealGroup className="mt-12 grid grid-cols-2 overflow-hidden rounded-2xl border border-[var(--mb-line-strong)] lg:grid-cols-4">
           {otherAwards.map((award, i) => (
             <RevealItem
               key={`${award.by}-${award.year}`}
@@ -189,7 +191,7 @@ const packageAdds: Record<string, string[]> = {
 export function PackageCards({ testPrefix }: { testPrefix: string }) {
   const { openBuilder } = useSiteFunnels();
   return (
-    <RevealGroup className="mt-12 grid gap-5 lg:grid-cols-3" stagger={0.08}>
+    <RevealGroup className="mt-12 grid gap-5 lg:grid-cols-3">
       {packages.map((pack) => (
         <RevealItem as="article" key={pack.id} className="mb-card flex flex-col overflow-hidden">
           <Photo name={pack.photo} alt={`${pack.name} DJ package setup`} className="aspect-[2/1] w-full object-cover" />
@@ -343,8 +345,8 @@ export function FinalCta({
   const { openBuilder, openDate } = useSiteFunnels();
   return (
     <section className="relative overflow-hidden px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-40">
-      <Film name="sparkler" />
-      <div className="absolute inset-0 bg-[var(--mb-ink)]/45" aria-hidden />
+      <Photo name="led-floor-pink" sizes="(max-aspect-ratio: 1/1) 260vw, 100vw" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--mb-ink)]/85 via-[var(--mb-ink)]/60 to-[var(--mb-ink)]/45" aria-hidden />
       <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-10 lg:flex-row lg:items-end">
         <div>
           <h2 className="max-w-2xl text-balance font-display text-5xl leading-none sm:text-7xl">{title}</h2>

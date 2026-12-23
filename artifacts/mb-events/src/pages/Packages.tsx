@@ -16,8 +16,8 @@ export function PackagesPage() {
         title="Basic, Silver,"
         accent="or Gold."
         subtitle="Every package comes with a DJ, an MC, 5½ hours, and an online planner for your songs and timeline. Setup and breakdown are free."
-        photo="mood-mixer"
-        photoAlt="Hands on a DJ mixer"
+        photo="dj-booth-white"
+        photoAlt="White DJ booth with light columns and moving lights, washed in blue"
       >
         <Button onClick={openDate} variant="red" testId="button-packages-date">
           Check my date

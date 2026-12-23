@@ -5,7 +5,6 @@ import {
   useMotionValue,
   useSpring,
   useTransform,
-  type Variants,
 } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
@@ -40,90 +39,29 @@ const useCoarsePointer = () => useMedia('(pointer: coarse)');
 const useFineHover = () => useMedia('(hover: hover) and (pointer: fine)');
 const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
 
-const REVEAL_SPRING = { type: 'spring' as const, stiffness: 90, damping: 20, mass: 1 };
-
 /**
- * Scroll-reveal: content eases + rises into view once, as it enters the
- * viewport. Reduced motion is handled by the [data-reveal] rule in index.css.
+ * Plain layout wrappers. They used to keep every block invisible until it was scrolled to and then
+ * ease it in, which read as the page loading slowly. Content now shows at once.
  */
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  y = 26,
-  once = true,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-  y?: number;
-  once?: boolean;
-}) {
-  return (
-    <motion.div
-      data-reveal
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, amount: 0.05, margin: '0px 0px -6% 0px' }}
-      transition={{ ...REVEAL_SPRING, delay }}
-    >
-      {children}
-    </motion.div>
-  );
+export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }
 
-/**
- * Staggered container: children using `revealItem` variants animate in
- * sequence as the group scrolls into view.
- */
-export function RevealGroup({
-  children,
-  className,
-  stagger = 0.09,
-  once = true,
-}: {
-  children: ReactNode;
-  className?: string;
-  stagger?: number;
-  once?: boolean;
-}) {
-  return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once, amount: 0.05 }}
-      variants={{ show: { transition: { staggerChildren: stagger } } }}
-    >
-      {children}
-    </motion.div>
-  );
+export function RevealGroup({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>;
 }
-
-export const revealItem: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: REVEAL_SPRING },
-};
-
-const revealTags = { div: motion.div, article: motion.article, li: motion.li } as const;
 
 /** One item inside a RevealGroup. */
 export function RevealItem({
   children,
   className,
-  as = 'div',
+  as: Tag = 'div',
 }: {
   children: ReactNode;
   className?: string;
-  as?: keyof typeof revealTags;
+  as?: 'div' | 'article' | 'li';
 }) {
-  const Tag = revealTags[as];
-  return (
-    <Tag data-reveal variants={revealItem} className={className}>
-      {children}
-    </Tag>
-  );
+  return <Tag className={className}>{children}</Tag>;
 }
 
 type SpringCardProps = {

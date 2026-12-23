@@ -15,8 +15,8 @@ export function PartnersPage() {
         title="People we"
         accent="work with."
         subtitle="Need a photographer, a video team, or a place to hold it? Start with these."
-        photo="mood-ballroom"
-        photoAlt="Couple dancing in a ballroom"
+        photo="lounge-ballroom"
+        photoAlt="White lounge benches and glowing cube tables in a bright ballroom"
       />
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto max-w-7xl">

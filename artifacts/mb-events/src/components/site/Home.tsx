@@ -19,11 +19,23 @@ import { Button, LinkButton, TextLink } from '@/components/site/ui';
 function Hero() {
   const { openBuilder, openDate } = useSiteFunnels();
   return (
-    <section className="relative min-h-[100svh] text-[var(--mb-ivory)]">
-      <Film name="reel" eager />
+    <section className="home-hero relative min-h-[100svh] overflow-hidden text-[var(--mb-ivory)]">
+      <div className="home-films">
+        <div className="home-film home-film-side">
+          <Film name="barn-dance" card />
+        </div>
+        <div className="home-film">
+          <Film name="angelica" eager className="film-fade" />
+          <FilmToggle className="film-corner-toggle" />
+        </div>
+        <div className="home-film home-film-side">
+          <Film name="showroom" card />
+        </div>
+      </div>
+      <p className="home-film-note">Real clips from MB Events parties and setups.</p>
       <div className="hero-veil absolute inset-0" aria-hidden />
-      <div className="relative mx-auto flex min-h-[100svh] max-w-[86rem] items-end px-5 pb-28 pt-32 sm:px-8 sm:pb-28 lg:px-12 xl:pb-20">
-        <div className="hero-words max-w-3xl animate-rise">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-[86rem] items-end px-5 pb-28 pt-32 sm:px-8 sm:pb-28 lg:landscape:items-center lg:px-12 lg:landscape:pb-16">
+        <div className="hero-words home-words max-w-3xl animate-rise">
           <p className="text-sm font-bold text-[var(--mb-ivory)] sm:text-base">Long Island DJ, lighting & event production</p>
           <h1 className="mt-4 font-display text-[clamp(3.6rem,9vw,7.5rem)] leading-[.88] tracking-[-.03em]">
             Your event
@@ -57,7 +69,6 @@ function Hero() {
           </div>
         </div>
       </div>
-      <FilmToggle className="absolute right-5 top-24 z-10 sm:right-8 lg:bottom-24 lg:right-12 lg:top-auto xl:bottom-16" />
     </section>
   );
 }
@@ -94,7 +105,7 @@ function EventTypes() {
               className={`overflow-hidden ${i === 0 ? 'col-span-2 row-span-2 min-h-[380px] lg:min-h-[560px]' : 'min-h-[210px] sm:min-h-[272px]'}`}
             >
               {type.film ? (
-                <Film name={type.film} card />
+                <Film name={type.film} card={i !== 0} />
               ) : (
                 <Photo
                   name={type.photo}
@@ -175,12 +186,12 @@ function Experiences() {
 }
 
 const previewPhotos: { name: PhotoName; wide?: boolean }[] = [
-  { name: 'party-crowd', wide: true },
-  { name: 'led-robot' },
+  { name: 'led-floor-stars', wide: true },
   { name: 'cloud-dance' },
+  { name: 'mbot-reception' },
+  { name: 'dj-booth-white' },
   { name: 'hora-lift' },
-  { name: 'booth-group' },
-  { name: 'dance-crowd', wide: true },
+  { name: 'lounge-windows', wide: true },
 ];
 
 function GalleryPreview() {
@@ -228,7 +239,7 @@ function Reviews() {
         <div className="mt-12">
           <VideoTestimonials />
         </div>
-        <RevealGroup className="mt-5 grid gap-5 lg:grid-cols-3" stagger={0.08}>
+        <RevealGroup className="mt-5 grid gap-5 lg:grid-cols-3">
           {['Kimberly', 'DeNae H', 'Brian & Rachel M.'].map((name) => (
             <RevealItem key={name}>
               <ReviewQuote name={name} />
@@ -254,7 +265,7 @@ function HowItWorks() {
     <section className={sectionClass}>
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow="How it works" title="From first call" accent="to last dance." />
-        <RevealGroup className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
+        <RevealGroup className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([title, text], i) => (
             <RevealItem as="article" key={title} className="border-t border-[var(--mb-champagne)]/60 pt-5">
               <p className="font-display text-4xl text-[var(--mb-champagne)]">{i + 1}</p>
