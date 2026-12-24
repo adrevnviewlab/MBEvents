@@ -56,15 +56,26 @@ export const profiles = {
   liweddings: 'https://www.liweddings.com/vendors/wedding-djs-long-island/michael-bryan-events/',
   theknot: 'https://www.theknot.com/marketplace/michael-bryan-events-wantagh-ny-874995',
   weddingwire: 'https://www.weddingwire.com/biz/michael-bryan-events-wantagh/754289b2e089ccb2.html',
+  google: 'https://www.google.com/maps?cid=3718385128060523159',
 };
+
+/**
+ * Star ratings as each site showed them when we last looked. Check the three pages
+ * again before changing a number here.
+ */
+export const ratingsChecked = 'December 2026';
+export const ratings: { site: string; score: string; count: number; note: string; href: string }[] = [
+  { site: 'The Knot', score: '5.0', count: 33, note: 'Best of Weddings 2016, 2018 & 2023', href: profiles.theknot },
+  { site: 'WeddingWire', score: '5.0', count: 12, note: 'Recommended by 100% of couples', href: profiles.weddingwire },
+  { site: 'LIWeddings.com', score: '5.0', count: 12, note: 'Best of, six years in a row', href: profiles.liweddings },
+];
 
 /** “Best of” badges shown on the MB Events page at LIWeddings.com. */
 export const liWeddingsYears = [2018, 2019, 2020, 2021, 2022, 2023] as const;
 
-/** Awards from the badge on mbeventsny.com. Bethpage was a nomination, so it says so. */
+/** Awards from the badge on mbeventsny.com and from the MB Events pages on The Knot and WeddingWire. Bethpage was a nomination, so it says so. */
 export const otherAwards: { by: string; title: string; year: string; kind: 'won' | 'nominated'; href?: string }[] = [
-  { by: 'The Knot', title: 'Best of Weddings', year: '2018 Pick', kind: 'won', href: profiles.theknot },
-  { by: 'The Knot', title: 'Best of Weddings', year: '2016 Pick', kind: 'won', href: profiles.theknot },
+  { by: 'The Knot', title: 'Best of Weddings', year: '2016, 2018 & 2023', kind: 'won', href: profiles.theknot },
   { by: 'WeddingWire', title: 'Couples’ Choice Awards', year: '2017', kind: 'won', href: profiles.weddingwire },
   { by: 'Bethpage', title: 'Best of L.I.', year: '2016', kind: 'nominated' },
 ];
@@ -81,7 +92,7 @@ export const eventTypes: {
   blurb: string;
   href: string;
 }[] = [
-  { label: 'Wedding', value: 'Wedding', photo: 'cloud-dance', film: 'angelica-party', blurb: 'From the ceremony prelude to the last dance.', href: '/weddings' },
+  { label: 'Wedding', value: 'Wedding', photo: 'cloud-dance', film: 'floor', blurb: 'From the ceremony prelude to the last dance.', href: '/weddings' },
   { label: 'Sweet 16', value: 'Sweet 16', photo: 'led-floor-pink', blurb: 'Club lighting, an MC, and a stage with their name on it.', href: '/sweet-16' },
   { label: 'Quinceañera', value: 'Quinceañera', photo: 'quince-cake', blurb: 'Bilingual DJs and MCs who know the traditions.', href: '/quinceanera' },
   { label: 'Bar / Bat Mitzvah', value: 'Bar / Bat Mitzvah', photo: 'party-crowd', blurb: 'Planned with taste and dignity, then a full dance floor.', href: '/mitzvah' },
@@ -89,7 +100,7 @@ export const eventTypes: {
   { label: 'Corporate Event', value: 'Corporate Event', photo: 'glow-tables', blurb: 'Holiday parties, awards nights, casino nights, game shows.', href: '/corporate' },
   { label: 'School / Graduation Event', value: 'School / Graduation Event', photo: 'led-floor-stars', blurb: 'Dances, graduation nights, field days, and fundraisers.', href: '/school' },
   { label: 'Private Party', value: 'Private Party', photo: 'lounge-ballroom', blurb: 'Anniversaries, reunions, pool parties, and block parties.', href: '/private-party' },
-  { label: 'Other', value: 'Other', photo: 'ballroom-red', film: 'barn-dance', blurb: 'Something else in mind? Tell us and we’ll plan around it.', href: '/contact' },
+  { label: 'Other', value: 'Other', photo: 'ballroom-red', blurb: 'Something else in mind? Tell us and we’ll plan around it.', href: '/contact' },
 ];
 
 export const experiences: {
@@ -106,7 +117,7 @@ export const experiences: {
     title: 'Nightclub Energy',
     tagline: 'Lasers, LED robots, and a floor that lights up.',
     photo: 'led-floor-pink',
-    film: 'showroom',
+    film: 'laser',
     detail:
       'Club-style intelligent lighting and lasers, a DJ and MC driving the room, and dancers to pull people in. A strong fit for Sweet 16s, mitzvahs, and couples who want a packed floor.',
     includes: ['Intelligent lighting & lasers', 'DJ + MC', 'Dancers / party motivators', 'LED dance floor'],
@@ -209,7 +220,7 @@ export const serviceCategories: {
     id: 'event-planning',
     title: 'Planning help',
     tagline: 'One plan for the timeline, music, and cues.',
-    photo: 'mike-booth',
+    photo: 'father-daughter',
     items: ['Meeting before the day', 'Online planner', 'Wedding coordination', 'Works with your planner'],
     detail:
       'We meet with you before the date to go through the day in detail. Your songs and timeline live in an online planner. Already have a planner? We work with them.',
@@ -329,65 +340,260 @@ export const gallery: { photo: PhotoName; group: GalleryGroup; caption: string; 
 ];
 
 /* ------------------------------------------------------------------ */
-/* Reviews. Client words, copied exactly from mbeventsny.com.          */
-/* `short` is an unbroken piece of the same review.                    */
+/* Reviews. Client words, copied exactly, typos and all.               */
+/* `source` is the public page each one can be read on, and `date`     */
+/* is the date shown there. `short` is an unbroken piece of the review. */
+/* `full` is the whole review, for the ones mbeventsny.com prints.      */
 /* ------------------------------------------------------------------ */
 
-export const reviews: { name: string; detail: string; short: string; full: string }[] = [
+export type ReviewSource = 'The Knot' | 'WeddingWire' | 'LIWeddings.com' | 'Google' | 'Sent to us';
+
+export const reviewLinks: Record<ReviewSource, string | undefined> = {
+  'The Knot': profiles.theknot,
+  WeddingWire: profiles.weddingwire,
+  'LIWeddings.com': profiles.liweddings,
+  Google: profiles.google,
+  'Sent to us': undefined,
+};
+
+export type Review = { name: string; event?: string; source: ReviewSource; date: string; short: string; full?: string };
+
+export const reviews: Review[] = [
   {
-    name: 'Abigail G',
-    detail: 'Wedding · July 2025',
-    short: 'It was the perfect blend of songs, and we were dancing all night! Mike did an excellent job of catering to our needs and wants.',
-    full: 'The BEST DJ EVER!! We had such an amazing time at our wedding, and all of the guests were raving about the music. It was the perfect blend of songs, and we were dancing all night! Mike did an excellent job of catering to our needs and wants. Upon booking, you will receive a portal invite where you can upload all of your songs and timeline. It is incredibly easy and straightforward. You also can’t beat his pricing!! Thank you so much MB Events!!',
+    name: 'Dan W',
+    source: 'The Knot',
+    date: 'December 2022',
+    short: 'They arrived early and had everything setup before the event started. Mike is such an easy going guy to work with.',
   },
   {
-    name: 'Nick and Cindy K',
-    detail: 'Wedding · November 2025',
+    name: 'Janet M',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'December 2022',
+    short: 'All I have to say is, “My wedding was awesome!” and I am very Happy I chose Michael Bryan Events for it.',
+  },
+  {
+    name: 'Steve H',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'December 2022',
+    short: 'From the ceremony to the reception Michael Bryan Events went above and beyond.',
+  },
+  {
+    name: 'Gregg B',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'October 2022',
+    short: 'Thank you to Michael Bryan Events for doing such a Great Job for our wedding.',
+  },
+  {
+    name: 'Cindy B',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'November 2021',
     short: 'what you want and agree on is exactly what you get, great music and excellent crowd work and kept the flow of the wedding.',
     full: 'Best part of our wedding absolutely blown away by the DJ MC AND PHOTOBOOTH provided by the best MB events. easy to work with, punctual with everything, quick to respond, fair with prices, great with our venue, what you want and agree on is exactly what you get, great music and excellent crowd work and kept the flow of the wedding. our guests over 10 times in a week have told us the DJ was the best theyve heard at any event also special props and recomendation to our DJ who works with MB... DJ ROBERT DePACE!!! this man is beyond what we could ever ask for. thank you again. and id truly recommend MB events to anyone that will listen. Maybe even get married again to relive the party LOL',
   },
   {
+    name: 'Abigail G',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'July 2021',
+    short: 'It was the perfect blend of songs, and we were dancing all night! Mike did an excellent job of catering to our needs and wants.',
+    full: 'The BEST DJ EVER!! We had such an amazing time at our wedding, and all of the guests were raving about the music. It was the perfect blend of songs, and we were dancing all night! Mike did an excellent job of catering to our needs and wants. Upon booking, you will receive a portal invite where you can upload all of your songs and timeline. It is incredibly easy and straightforward. You also can’t beat his pricing!! Thank you so much MB Events!!',
+  },
+  {
     name: 'DeNae H',
-    detail: 'Wedding · April 2025',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'April 2021',
     short: 'The sound quality, photo booth, dancing on a cloud and beautiful equipment set up was all amazing.',
     full: 'My husband and I are extremely happy for our decision in choosing MB events for our wedding. Everything was perfect. The sound quality, photo booth, dancing on a cloud and beautiful equipment set up was all amazing. We recommend using this company for your upcoming event. I promise you will not be disappointed!!',
   },
   {
-    name: 'Brian & Rachel M.',
-    detail: 'Quinceañera · Muttontown, NY',
-    short: 'Your Spanish MC Fernando was great with our guests, and your DJ played a great variety of music…',
-    full: 'MB really came through for my daughter’s Quinceañera. We must have met with nearly a dozen other DJ companies before we found you guys, and we are sure glad we did! Your Spanish MC Fernando was great with our guests, and your DJ played a great variety of music that both young and older enjoyed. Everyone there was dancing…and that is a huge accomplishment with our family!! MB Sound Productions & Entertainment – thank you so much…you now have a customer for life!',
+    name: 'Shaun H',
+    source: 'The Knot',
+    date: 'March 2021',
+    short: 'He was so flexible with the ongoing logistical changes and made our day so special!',
+    full: 'Mike did a great job! He was so flexible with the ongoing logistical changes and made our day so special!',
   },
   {
     name: 'Ailin S.',
-    detail: 'Wedding · March 2025',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'March 2019',
     short: 'What we remember most about them was that they were more relational than business-like.',
     full: 'Several months have gone by since our wedding, and I still am so thankful for Michael Bryan Events. Our wedding was to be a very special one, and no one had been more personable, and attentive than Michael Bryan Events. No other company was as quick to respond to all our questions as they were. They were consistently helpful in journeying with us on the road to our wedding. Music, DJ setup, and photo booth was excellent. What we remember most about them was that they were more relational than business-like. We felt their crew was a important part in celebrating our big day!',
   },
   {
+    name: 'Sean',
+    event: 'Wedding',
+    source: 'Google',
+    date: '',
+    short: 'Not only were their prices extremely reasonable they went above and beyond to make our day amazing and smooth.',
+  },
+  {
+    name: 'Bryan W',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'September 2018',
+    short: 'Mike is honest, dependable, and generous.',
+    full: 'Michael Bryan Events handled my wedding reception, and I have no regrets. It was a great party and everyone loved it. Mike is honest, dependable, and generous. He will do what ever it takes to please you.',
+  },
+  {
+    name: 'Brian & Rachel M.',
+    event: 'Quinceañera',
+    source: 'Sent to us',
+    date: '',
+    short: 'Your Spanish MC Fernando was great with our guests, and your DJ played a great variety of music…',
+    full: 'MB really came through for my daughter’s Quinceañera. We must have met with nearly a dozen other DJ companies before we found you guys, and we are sure glad we did! Your Spanish MC Fernando was great with our guests, and your DJ played a great variety of music that both young and older enjoyed. Everyone there was dancing…and that is a huge accomplishment with our family!! MB Sound Productions & Entertainment – thank you so much…you now have a customer for life!',
+  },
+  {
+    name: 'Donna S',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'Donnie and I just wanted to thank you again for helping make our wedding the best day of our lives.',
+  },
+  {
+    name: 'Steve G',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'I want to reach out and thank you for the services you provided at my Wedding. Your company is awesome.',
+  },
+  {
+    name: 'Jenna C',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'Mike was a really good guy. He went through extra mile to make sure everything ran smooth and easy.',
+  },
+  {
+    name: 'Rob S',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'One of a kind DJ’s. I would recommend them for any party.',
+  },
+  {
+    name: 'James T',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'They did a great job in entertaining the guest at the wedding. Anytime the wife is happy, then I am happy.',
+  },
+  {
+    name: 'Mary S',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'MC Mike and DJ Mike M did a great job at our event. Would highly recommend this company.',
+  },
+  {
+    name: 'Steven H',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'These guys are awesome. Made my wedding a blast, at least the parts I remember.',
+  },
+  {
+    name: 'Mike D',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'Michael Bryan Events ROCKED my Wedding. Great company easy to deal with.',
+  },
+  {
+    name: 'Diane F',
+    event: 'Wedding',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'This company rocked my wedding, would highly recommend.',
+  },
+  {
+    name: 'Mike W',
+    source: 'The Knot',
+    date: 'October 2017',
+    short: 'Easy company to deal with, GREAT SERVICE for the money.',
+  },
+  {
     name: 'Kimberly',
-    detail: 'Wedding · December 2024',
+    event: 'Wedding',
+    source: 'WeddingWire',
+    date: 'December 2016',
     short: 'I have never before been to a wedding where people danced from the first song until the very last.',
     full: 'Thank you so very much! You really made our wedding the BEST EVER! All of our guests agreed that it was the most fun that they had ever had at a wedding. I have never before been to a wedding where people danced from the first song until the very last. You really “felt” the atmosphere and played music that everyone enjoyed. ...If we ever need another DJ we know who to call!',
   },
   {
     name: 'Dian',
-    detail: 'December 2024',
+    source: 'WeddingWire',
+    date: 'December 2016',
     short: 'They didn’t try to steal the show like other companies sometimes do, and let the music do the work.',
     full: 'DJ Mike M & MC Mike B did a great job. We were impressed with there professionalism and there ability to keep everyone dancing. They didn’t try to steal the show like other companies sometimes do, and let the music do the work. We’d recommend Michael Bryan Events to our friends. Well done!',
   },
   {
-    name: 'Bryan W',
-    detail: 'Wedding · September 2024',
-    short: 'Mike is honest, dependable, and generous.',
-    full: 'Michael Bryan Events handled my wedding reception, and I have no regrets. It was a great party and everyone loved it. Mike is honest, dependable, and generous. He will do what ever it takes to please you.',
+    name: 'Kate',
+    source: 'WeddingWire',
+    date: 'December 2016',
+    short: 'From the first time I met with Mike at his office, I knew this is the company I would like to go with. Mike is so down to earth and very helpful.',
   },
   {
-    name: 'Shaun H',
-    detail: 'March 2025',
-    short: 'He was so flexible with the ongoing logistical changes and made our day so special!',
-    full: 'Mike did a great job! He was so flexible with the ongoing logistical changes and made our day so special!',
+    name: 'John',
+    source: 'WeddingWire',
+    date: 'December 2016',
+    short: 'We can’t say enough good things about Mike! He did an outstanding job and our guests had a wonderful time.',
   },
+  {
+    name: 'Jeanette',
+    event: 'Wedding',
+    source: 'WeddingWire',
+    date: 'December 2016',
+    short: 'I can’t say enough about how fabulous Michael Bryan Events were at our wedding. The DJ & MC were AWESOME... they got the crowd going.',
+  },
+  {
+    name: 'Allen',
+    source: 'WeddingWire',
+    date: 'December 2016',
+    short: 'The music made a number of our guests dance who we’ve never seen dance!',
+  },
+  {
+    name: 'Kelly',
+    event: 'Wedding',
+    source: 'LIWeddings.com',
+    date: '2015',
+    short: 'Mike is the kindest, most generous and profession person I have ever met.',
+  },
+  {
+    name: 'Tracy',
+    source: 'LIWeddings.com',
+    date: '2015',
+    short: 'Excellent doesn’t even begin to tell you how happy we were to have chosen you!',
+  },
+  {
+    name: 'Mary',
+    source: 'LIWeddings.com',
+    date: '2015',
+    short: 'The price we paid for the level of service we got was amazing.',
+  },
+  {
+    name: 'Kim',
+    event: 'Sweet 16',
+    source: 'LIWeddings.com',
+    date: '2015',
+    short: 'The biggest concern for my daughter was her songs for her sixteen candles and the songs were all correct and in the right order so she was very happy.',
+  },
+  {
+    name: 'Katy',
+    event: 'Wedding',
+    source: 'WeddingWire',
+    date: 'July 2015',
+    short: 'Michael Bryan Events not only came through with providing the perfect music for our wedding, but they helped to plan out the ambiance and setting of the room, as well as providing suggestions for the ceremony.',
+  },
+];
+
+/** What clients wrote about Mike himself. Each line is from the review of the same name above. */
+export const aboutMike: { quote: string; name: string }[] = [
+  { quote: 'Mike is honest, dependable, and generous.', name: 'Bryan W' },
+  { quote: 'Mike is so down to earth and very helpful.', name: 'Kate' },
+  { quote: 'Mike is such an easy going guy to work with.', name: 'Dan W' },
 ];
 
 export const videoTestimonials = [
@@ -513,7 +719,7 @@ export const weddingCopy: OccasionCopy = {
   ],
   bullets: ['DJ & MC', 'Ceremony music, live or recorded', 'Uplighting & dancing on the clouds', 'Photo booth & photo montage', 'Online planner for songs & timeline', 'Song requests from your guests'],
   photos: ['lounge-windows', 'cloud-dance', 'mirror-booth-couple'],
-  film: 'reel',
+  film: 'sparkler',
   reviewers: ['DeNae H', 'Kimberly', 'Abigail G'],
   faqs: ['How early should I book?', 'Can we choose the music?', 'Do you need a contract and deposit?', 'Do you bring backup equipment?'],
 };
@@ -530,6 +736,8 @@ export const sweet16Copy: OccasionCopy = {
   ],
   bullets: ['DJ & MC', 'Club-style lighting & lasers', 'Light-up stage & LED dance floor', 'Photo & video montage on screen', 'Candle lighting music', 'Party favors & keepsakes'],
   photos: ['led-floor-pink', 'marquee-letters', 'sweet-16-booth'],
+  film: 'laser',
+  reviewers: ['Kim'],
   faqs: ['Do you play clean versions?', 'Can I give you a do-not-play list?', 'How early should I book?', 'How do you work out the price?'],
 };
 

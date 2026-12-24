@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { boothFeatures, photoBooths } from '@/lib/content';
-import { FaqSection, FinalCta, Photo, SectionHeading, sectionClass } from '@/components/site/blocks';
+import { BoothFeature, FaqSection, FinalCta, Photo, SectionHeading, sectionClass } from '@/components/site/blocks';
 import { PageHero } from '@/components/site/Layout';
 import { Reveal, RevealGroup, RevealItem } from '@/components/site/motion';
 import { useSiteFunnels } from '@/components/site/site-funnels';
@@ -25,6 +25,7 @@ export function PhotoBoothsPage() {
           Check my date
         </Button>
       </PageHero>
+      <BoothFeature page />
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto max-w-7xl">
           <SectionHeading eyebrow="Pick your booth" title="Eight ways to" accent="get the picture." />

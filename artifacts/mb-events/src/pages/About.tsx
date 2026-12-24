@@ -1,6 +1,5 @@
 import { brand } from '@/lib/content';
-import { Awards, FinalCta, sectionClass } from '@/components/site/blocks';
-import { Film, FilmToggle } from '@/components/site/film';
+import { Awards, FinalCta, MeetMike, Photo, Ratings, SectionHeading, sectionClass } from '@/components/site/blocks';
 import { PageHero } from '@/components/site/Layout';
 import { RevealGroup, RevealItem } from '@/components/site/motion';
 import { useSiteFunnels } from '@/components/site/site-funnels';
@@ -29,14 +28,12 @@ export function AboutPage() {
           Check my date
         </Button>
       </PageHero>
+      <MeetMike band={false} />
       <section className={`mb-band-soft ${sectionClass}`}>
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
           <figure>
-            <div className="relative aspect-[30/17] overflow-hidden rounded-2xl border border-[var(--mb-line-strong)]">
-              <Film name="rob-angelica" />
-              <FilmToggle className="absolute bottom-3 right-3 z-10" />
-            </div>
-            <figcaption className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">Rob and Angelica with the MB crew on their wedding night.</figcaption>
+            <Photo name="hora-lift" alt="Guests lifting a man on a chair during the hora at an MB Events party" sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[3/2] w-full rounded-2xl border border-[var(--mb-line-strong)] object-cover" />
+            <figcaption className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">The hora at an MB Events party.</figcaption>
           </figure>
           <div>
             <h2 className="font-display text-4xl leading-[1.02] sm:text-5xl">It’s about you, not about us.</h2>
@@ -62,6 +59,12 @@ export function AboutPage() {
               </RevealItem>
             ))}
           </RevealGroup>
+        </div>
+      </section>
+      <section className={`mb-band-soft ${sectionClass}`}>
+        <div className="mx-auto max-w-7xl">
+          <SectionHeading eyebrow="Reviews" title="Five stars on every site" accent="that lists us." text="Open any box to read the reviews where they were posted." />
+          <Ratings className="mt-12" />
         </div>
       </section>
       <Awards />

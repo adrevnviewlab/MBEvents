@@ -1,13 +1,17 @@
 import { ArrowRight, CalendarDays, Phone } from 'lucide-react';
-import { R, brand, eventTypes, experiences, gallery, serviceCategories } from '@/lib/content';
+import { R, brand, eventTypes, experiences, gallery, ratings, reviews, serviceCategories } from '@/lib/content';
 import type { PhotoName } from '@/lib/photos';
 import {
   Awards,
+  BoothFeature,
   FinalCta,
+  MeetMike,
   PackageCards,
   Photo,
+  Ratings,
   ReviewQuote,
   SectionHeading,
+  Stars,
   VideoTestimonials,
   sectionClass,
 } from '@/components/site/blocks';
@@ -20,7 +24,7 @@ function Hero() {
   const { openBuilder, openDate } = useSiteFunnels();
   return (
     <section className="relative min-h-[100svh] overflow-hidden text-[var(--mb-ivory)]">
-      <Film name="reel" eager />
+      <Film name="hero" eager />
       <div className="hero-veil absolute inset-0" aria-hidden />
       <div className="relative mx-auto flex min-h-[100svh] max-w-[86rem] items-end px-5 pb-28 pt-32 sm:px-8 sm:pb-28 lg:px-12 xl:pb-20">
         <div className="hero-words max-w-3xl animate-rise">
@@ -43,6 +47,15 @@ function Hero() {
             </Button>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <a href="#reviews" data-testid="link-hero-rating" className="flex items-center gap-3 text-sm leading-5 hover:text-[var(--mb-champagne)]">
+              <span className="font-display text-5xl leading-none">{ratings[0].score}</span>
+              <span>
+                <Stars size={15} />
+                <strong className="block">
+                  {ratings[0].count} reviews on {ratings[0].site}
+                </strong>
+              </span>
+            </a>
             <a href="#awards" data-testid="link-hero-awards" className="flex items-center gap-3 text-sm leading-5 hover:text-[var(--mb-champagne)]">
               <img src={`${R}liweddings-2023.webp`} width={360} height={391} alt="" className="h-14 w-auto" />
               <span>
@@ -117,7 +130,7 @@ function EventTypes() {
 
 function Services() {
   return (
-    <section id="services" className={`mb-band-soft ${sectionClass}`}>
+    <section id="services" className={sectionClass}>
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow="What we bring" title="One team for the" accent="whole room." text="Book just the DJ, or the DJ, lights, floor, lounge, and photo booth together." />
         <div className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
@@ -224,19 +237,20 @@ function Reviews() {
   return (
     <section id="reviews" className={`mb-band-soft ${sectionClass}`}>
       <div className="mx-auto max-w-7xl">
-        <SectionHeading eyebrow="Reviews" title="They said it" accent="better than we can." text="Two couples on video right after their weddings, and notes other families sent us." />
-        <div className="mt-12">
+        <SectionHeading eyebrow="Reviews" title="Five stars on every site" accent="that lists us." text="Read them where they were posted. We can’t edit a word on any of these sites." />
+        <Ratings className="mt-12" />
+        <div className="mt-5">
           <VideoTestimonials />
         </div>
-        <RevealGroup className="mt-5 grid gap-5 lg:grid-cols-3">
-          {['Kimberly', 'DeNae H', 'Brian & Rachel M.'].map((name) => (
+        <RevealGroup className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {['Kimberly', 'Dan W', 'DeNae H', 'Sean', 'Kate', 'Brian & Rachel M.'].map((name) => (
             <RevealItem key={name}>
               <ReviewQuote name={name} />
             </RevealItem>
           ))}
         </RevealGroup>
         <LinkButton href="/reviews" testId="link-reviews-all" className="mt-8">
-          Read every review
+          Read all {reviews.length} reviews
         </LinkButton>
       </div>
     </section>
@@ -284,7 +298,9 @@ export function Home() {
       <Marquee />
       <Awards />
       <EventTypes />
+      <MeetMike />
       <Services />
+      <BoothFeature />
       <Experiences />
       <GalleryPreview />
       <Packages />

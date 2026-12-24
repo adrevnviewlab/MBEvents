@@ -8,18 +8,18 @@ const FILMS = `${import.meta.env.BASE_URL}media/film/`;
  * Silent looping clips in public/media/film, and the extra sizes each one has:
  * "tall" fills a phone screen, "small" sits inside a card.
  *
- * reel is the wide mix that opens the home page and the weddings page.
- * rob-krista and dan-cindy came from the old site. The rest are from the owner's own posts,
- * filmed upright on a phone, so the main file is already tall.
+ * hero, sparkler, laser, clouds and floor are the five clips the site first launched with,
+ * saved again at a lighter weight so they start fast and play without stutter.
+ * rob-krista and dan-cindy are the two couples who spoke on camera.
+ * mbot is the owner's own clip of the robot photo booth, filmed upright on a phone.
  */
 const films = {
-  reel: ['tall'],
-  angelica: ['small'],
-  'angelica-party': ['small'],
-  'barn-dance': ['small'],
-  showroom: ['small'],
+  hero: ['tall'],
+  sparkler: ['tall'],
+  laser: ['tall', 'small'],
+  clouds: ['tall'],
+  floor: ['tall'],
   mbot: ['small'],
-  'rob-angelica': ['small'],
   'rob-krista': ['tall', 'small'],
   'dan-cindy': ['small'],
 } as const satisfies Record<string, readonly ('tall' | 'small')[]>;
@@ -28,9 +28,6 @@ export type FilmName = keyof typeof films;
 
 /** The part of each upright clip to keep when it is cropped to a wider box: where the faces are. */
 const focusOf: Partial<Record<FilmName, string>> = {
-  angelica: '50% 30%',
-  'angelica-party': '50% 30%',
-  'barn-dance': '50% 40%',
   mbot: '50% 0%',
 };
 

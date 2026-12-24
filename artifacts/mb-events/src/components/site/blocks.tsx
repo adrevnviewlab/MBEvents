@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { CalendarDays, Check, ChevronDown, Phone, Play, Plus } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Phone, Play, Plus, Star } from 'lucide-react';
 import {
   R,
+  aboutMike,
+  boothFeatures,
   brand,
   faqs,
   liWeddingsYears,
@@ -10,16 +12,19 @@ import {
   photoUrl,
   photoUrlSmall,
   profiles,
+  ratings,
+  ratingsChecked,
+  reviewLinks,
   reviews,
   videoTestimonials,
   type Faq,
 } from '@/lib/content';
 import { photoSizes, type PhotoName } from '@/lib/photos';
-import { Film } from '@/components/site/film';
+import { Film, FilmToggle } from '@/components/site/film';
 import { fetchEarly } from '@/lib/early';
 import { Reveal, RevealGroup, RevealItem } from '@/components/site/motion';
 import { useSiteFunnels } from '@/components/site/site-funnels';
-import { Button, SectionEyebrow, TextLink } from '@/components/site/ui';
+import { Button, LinkButton, SectionEyebrow, TextLink } from '@/components/site/ui';
 
 export const sectionClass = 'px-5 py-20 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-28';
 
@@ -125,11 +130,11 @@ export function Awards({ id = 'awards' }: { id?: string }) {
             </RevealItem>
           ))}
         </RevealGroup>
-        <RevealGroup className="mt-12 grid grid-cols-2 overflow-hidden rounded-2xl border border-[var(--mb-line-strong)] lg:grid-cols-4">
+        <RevealGroup className="mt-12 grid overflow-hidden rounded-2xl border border-[var(--mb-line-strong)] sm:grid-cols-3">
           {otherAwards.map((award, i) => (
             <RevealItem
               key={`${award.by}-${award.year}`}
-              className={`flex flex-col border-[var(--mb-line-strong)] p-5 sm:p-7 ${i % 2 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+              className={`flex flex-col border-[var(--mb-line-strong)] p-5 sm:p-7 ${i ? 'border-t sm:border-l sm:border-t-0' : ''}`}
             >
               <p className="text-sm font-bold text-[var(--mb-champagne)]">
                 {award.kind === 'won' ? award.year : `${award.year} nominee`}
@@ -171,7 +176,7 @@ export function AwardsStrip({ className = '' }: { className?: string }) {
       </a>
       <ul className="space-y-1.5 text-sm leading-6 text-[var(--mb-ivory-soft)]">
         <li>LIWeddings.com Best of, 2018 to 2023</li>
-        <li>The Knot Best of Weddings, 2016 and 2018 Pick</li>
+        <li>The Knot Best of Weddings, 2016, 2018 and 2023</li>
         <li>WeddingWire Couples’ Choice Awards, 2017</li>
         <li className="text-[var(--mb-muted)]">Nominated: Bethpage Best of L.I., 2016</li>
       </ul>
@@ -229,21 +234,205 @@ export function PackageCards({ testPrefix }: { testPrefix: string }) {
 /* Reviews                                                           */
 /* ---------------------------------------------------------------- */
 
+/** Five gold stars. Every site we list shows 5.0, so there is no half-star case. */
+export function Stars({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <span className={`inline-flex gap-0.5 text-[var(--mb-champagne)] ${className}`} role="img" aria-label="5 out of 5 stars">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Star key={i} size={size} fill="currentColor" strokeWidth={0} aria-hidden />
+      ))}
+    </span>
+  );
+}
+
+/** The star rating on each review site, with a link so anyone can check it. */
+export function Ratings({ className = '' }: { className?: string }) {
+  return (
+    <div className={className} data-testid="block-ratings">
+      <RevealGroup className="grid gap-4 sm:grid-cols-3">
+        {ratings.map((rating) => (
+          <RevealItem key={rating.site}>
+            <a
+              href={rating.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid={`link-rating-${rating.site.toLowerCase().replace(/[^a-z]/g, '')}`}
+              className="mb-card group flex h-full flex-col p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mb-champagne)] sm:p-7"
+            >
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="font-display text-2xl">{rating.site}</span>
+                <span className="text-sm text-[var(--mb-muted)]">{rating.count} reviews</span>
+              </span>
+              <span className="mt-4 flex items-center gap-3">
+                <span className="font-display text-6xl leading-none">{rating.score}</span>
+                <Stars size={20} />
+              </span>
+              <span className="mt-4 text-sm leading-6 text-[var(--mb-ivory-soft)]">{rating.note}</span>
+              <span className="mt-auto pt-4 text-sm font-bold text-[var(--mb-champagne)] group-hover:text-[var(--mb-ivory)]">Read them on {rating.site}</span>
+            </a>
+          </RevealItem>
+        ))}
+      </RevealGroup>
+      <p className="mt-4 text-sm leading-6 text-[var(--mb-muted)]">Ratings as each site showed them in {ratingsChecked}. Each box opens our page there.</p>
+    </div>
+  );
+}
+
 export function ReviewQuote({ name, full = false }: { name: string; full?: boolean }) {
   const review = reviews.find((r) => r.name === name);
   if (!review) return null;
-  const isExcerpt = !full && review.short !== review.full;
+  const words = full ? (review.full ?? review.short) : review.short;
+  const link = reviewLinks[review.source];
+  const where = [review.event, review.date].filter(Boolean).join(' · ');
   return (
     <figure className="mb-card flex h-full flex-col p-6 sm:p-8">
-      <blockquote className={full ? 'text-base leading-7 text-[var(--mb-ivory-soft)]' : 'font-display text-2xl leading-snug'}>
-        “{isExcerpt && /^[a-z]/.test(review.short) ? '…' : ''}
-        {full ? review.full : review.short}”
+      <Stars />
+      <blockquote className={`mt-4 ${full ? 'text-base leading-7 text-[var(--mb-ivory-soft)]' : 'font-display text-2xl leading-snug'}`}>
+        “{/^[a-z]/.test(words) ? '…' : ''}
+        {words}”
       </blockquote>
       <figcaption className="mt-auto pt-6">
         <span className="block font-bold">{review.name}</span>
-        <span className="text-sm text-[var(--mb-muted)]">{review.detail}</span>
+        <span className="text-sm text-[var(--mb-muted)]">
+          {where}
+          {where && ' · '}
+          {link ? (
+            <a href={link} target="_blank" rel="noopener noreferrer" className="relative z-10 underline decoration-[var(--mb-line-strong)] underline-offset-4 hover:text-[var(--mb-champagne)]">
+              {review.source}
+            </a>
+          ) : (
+            'Sent to MB Events'
+          )}
+        </span>
       </figcaption>
     </figure>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Meet Mike                                                         */
+/* ---------------------------------------------------------------- */
+
+export function MeetMike({ id = 'mike', band = true }: { id?: string; band?: boolean }) {
+  const { openDate } = useSiteFunnels();
+  return (
+    <section id={id} data-testid="section-mike" className={`scroll-mt-20 ${band ? 'mb-band-soft ' : ''}${sectionClass}`}>
+      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-20">
+        <figure>
+          <Photo
+            name="mike-booth"
+            alt="Two of the MB Events team smiling behind the DJ booth in a pink-lit ballroom"
+            sizes="(min-width: 1024px) 42vw, 92vw"
+            className="aspect-[4/3] w-full rounded-2xl border border-[var(--mb-line-strong)] object-cover lg:aspect-[5/4]"
+          />
+          <figcaption className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">From Mike’s own photos: at the booth on a wedding night.</figcaption>
+        </figure>
+        <div>
+          <SectionEyebrow>The owner</SectionEyebrow>
+          <h2 className="mt-5 font-display text-[2.6rem] leading-[1] sm:text-6xl">Meet Mike.</h2>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--mb-ivory-soft)]">
+            Mike owns Michael Bryan Events, and he is the MC you’ll read about in a lot of our reviews. The company has been running weddings and parties across Long Island and the Tri-State area for more than 15 years.
+          </p>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-[var(--mb-muted)]">
+            Before your date we sit down with you at the office in Wantagh and go through the songs, the names, and the timing. On the night, that plan is the one we run.
+          </p>
+          <ul className="mt-8 divide-y divide-[var(--mb-line-strong)] border-y border-[var(--mb-line-strong)]">
+            {aboutMike.map(({ quote, name }) => {
+              const review = reviews.find((r) => r.name === name);
+              return (
+                <li key={name} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                  <span className="font-display text-xl leading-snug sm:text-2xl">“{quote}”</span>
+                  <span className="shrink-0 text-sm text-[var(--mb-muted)]">
+                    {name}, {review?.source}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button onClick={openDate} variant="red" testId="button-mike-date">
+              Check my date
+            </Button>
+            <a href={`tel:${brand.phoneTel}`} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-bold hover:text-[var(--mb-champagne)]">
+              <Phone size={16} className="text-[var(--mb-champagne)]" aria-hidden />
+              {brand.phone}
+            </a>
+            <a href={`mailto:${brand.email}`} className="inline-flex min-h-11 items-center text-[15px] font-bold underline decoration-[var(--mb-line-strong)] underline-offset-4 hover:text-[var(--mb-champagne)]">
+              {brand.email}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* MBOT, the robot photo booth                                       */
+/* ---------------------------------------------------------------- */
+
+const boothTiles: { photo: PhotoName; name: string; alt: string }[] = [
+  { photo: 'mirror-booth-group', name: 'Mirror booth', alt: 'Wedding party posing in front of a full-length mirror booth' },
+  { photo: 'booth-360-carpet', name: '360 booth', alt: '360 booth platform at the end of a red carpet with light posts' },
+  { photo: 'open-air-booth', name: 'Open-air booth', alt: 'Open-air photo booth with a backdrop at a party' },
+];
+
+/** The robot booth clip beside the other booths. `page` is the longer version for the photo booth page. */
+export function BoothFeature({ page = false }: { page?: boolean }) {
+  const { openBuilder } = useSiteFunnels();
+  return (
+    <section id="photo-booths" data-testid="section-booths" className={`scroll-mt-20 ${page ? '' : 'mb-band-soft '}${sectionClass}`}>
+      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-20">
+        <figure className="mx-auto w-full max-w-[26rem]">
+          <div className="relative aspect-[9/14] overflow-hidden rounded-[2rem] border border-[var(--mb-line-strong)] shadow-[0_40px_80px_rgba(0,0,0,.5)]">
+            <Film name="mbot" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--mb-ink)] to-transparent p-5 pt-16">
+              <p className="font-display text-3xl">MBOT</p>
+              <p className="text-sm text-white/85">Our robot photo booth, filmed at an MB Events party.</p>
+            </div>
+            <FilmToggle className="absolute right-3 top-3 z-10" />
+          </div>
+        </figure>
+        <div>
+          <SectionEyebrow>Photo booths</SectionEyebrow>
+          <h2 className="mt-5 max-w-2xl text-balance font-display text-[2.6rem] leading-[1] sm:text-6xl">A photo booth that walks up to your guests.</h2>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--mb-ivory-soft)]">
+            MBOT is a robot photo booth. It rolls through the party and comes to your guests, so the people who never leave their table end up in the photos too.
+          </p>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-[var(--mb-muted)]">
+            We also bring mirror, open-air, LED, ring-light, and 360 booths, an audio guest book, and walk-in 3D rooms built around your name or theme.
+          </p>
+          <div className="mt-8 grid grid-cols-3 gap-3">
+            {boothTiles.map((tile) => (
+              <figure key={tile.photo}>
+                <Photo name={tile.photo} alt={tile.alt} sizes="(min-width: 1024px) 18vw, 30vw" className="aspect-square w-full rounded-xl object-cover" />
+                <figcaption className="mt-2 text-sm font-bold">{tile.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+          {page && (
+            <ul className="mt-8 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+              {boothFeatures.map((feature) => (
+                <li key={feature} className="flex gap-3 text-base leading-7">
+                  <Check size={18} className="mt-1 shrink-0 text-[var(--mb-champagne)]" aria-hidden />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button onClick={() => openBuilder({ source: 'service', serviceIds: ['photo-experiences'], note: 'MBOT robot booth' })} variant="red" testId="button-booth-feature-build">
+              Add a booth to my event
+            </Button>
+            {!page && (
+              <LinkButton href="/photo-booths" testId="link-booths-all">
+                See all eight
+              </LinkButton>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -345,8 +534,8 @@ export function FinalCta({
   const { openBuilder, openDate } = useSiteFunnels();
   return (
     <section className="relative overflow-hidden px-5 py-24 text-[var(--mb-ivory)] sm:px-8 lg:px-12 lg:py-40">
-      <Photo name="led-floor-pink" sizes="(max-aspect-ratio: 1/1) 260vw, 100vw" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[var(--mb-ink)]/85 via-[var(--mb-ink)]/60 to-[var(--mb-ink)]/45" aria-hidden />
+      <Film name="clouds" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--mb-ink)]/90 via-[var(--mb-ink)]/65 to-[var(--mb-ink)]/40" aria-hidden />
       <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-10 lg:flex-row lg:items-end">
         <div>
           <h2 className="max-w-2xl text-balance font-display text-5xl leading-none sm:text-7xl">{title}</h2>
