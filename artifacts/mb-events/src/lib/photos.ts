@@ -42,7 +42,7 @@ export const photoSizes = {
   'marquee-letters': [1600, 915],
   'mbot-ballroom': [1200, 1600],
   'mbot-reception': [1200, 1600],
-  'mike-booth': [1600, 1200],
+  mike: [957, 960],
   'mirror-booth-couple': [1600, 1200],
   'mirror-booth-group': [1600, 1200],
   'mirror-booth': [1200, 1600],

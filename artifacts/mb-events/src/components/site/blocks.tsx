@@ -320,12 +320,12 @@ export function MeetMike({ id = 'mike', band = true }: { id?: string; band?: boo
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-20">
         <figure>
           <Photo
-            name="mike-booth"
-            alt="Two of the MB Events team smiling behind the DJ booth in a pink-lit ballroom"
+            name="mike"
+            alt="Mike in a black suit and hat, holding a microphone and pointing at the camera"
             sizes="(min-width: 1024px) 42vw, 92vw"
-            className="aspect-[4/3] w-full rounded-2xl border border-[var(--mb-line-strong)] object-cover lg:aspect-[5/4]"
+            className="aspect-square w-full rounded-2xl border border-[var(--mb-line-strong)] object-cover object-top"
           />
-          <figcaption className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">From Mike’s own photos: at the booth on a wedding night.</figcaption>
+          <figcaption className="mt-3 text-sm leading-6 text-[var(--mb-muted)]">Mike, owner and MC of Michael Bryan Events.</figcaption>
         </figure>
         <div>
           <SectionEyebrow>The owner</SectionEyebrow>
@@ -335,6 +335,9 @@ export function MeetMike({ id = 'mike', band = true }: { id?: string; band?: boo
           </p>
           <p className="mt-4 max-w-xl text-lg leading-8 text-[var(--mb-muted)]">
             Before your date we sit down with you at the office in Wantagh and go through the songs, the names, and the timing. On the night, that plan is the one we run.
+          </p>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-[var(--mb-muted)]">
+            Away from the booth, Mike is a fighter. He has fought on The Beat Down fight cards.
           </p>
           <ul className="mt-8 divide-y divide-[var(--mb-line-strong)] border-y border-[var(--mb-line-strong)]">
             {aboutMike.map(({ quote, name }) => {
