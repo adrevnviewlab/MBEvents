@@ -19,23 +19,11 @@ import { Button, LinkButton, TextLink } from '@/components/site/ui';
 function Hero() {
   const { openBuilder, openDate } = useSiteFunnels();
   return (
-    <section className="home-hero relative min-h-[100svh] overflow-hidden text-[var(--mb-ivory)]">
-      <div className="home-films">
-        <div className="home-film home-film-side">
-          <Film name="barn-dance" card />
-        </div>
-        <div className="home-film">
-          <Film name="angelica" eager className="film-fade" />
-          <FilmToggle className="film-corner-toggle" />
-        </div>
-        <div className="home-film home-film-side">
-          <Film name="showroom" card />
-        </div>
-      </div>
-      <p className="home-film-note">Real clips from MB Events parties and setups.</p>
+    <section className="relative min-h-[100svh] overflow-hidden text-[var(--mb-ivory)]">
+      <Film name="reel" eager />
       <div className="hero-veil absolute inset-0" aria-hidden />
-      <div className="relative mx-auto flex min-h-[100svh] max-w-[86rem] items-end px-5 pb-28 pt-32 sm:px-8 sm:pb-28 lg:landscape:items-center lg:px-12 lg:landscape:pb-16">
-        <div className="hero-words home-words max-w-3xl animate-rise">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-[86rem] items-end px-5 pb-28 pt-32 sm:px-8 sm:pb-28 lg:px-12 xl:pb-20">
+        <div className="hero-words max-w-3xl animate-rise">
           <p className="text-sm font-bold text-[var(--mb-ivory)] sm:text-base">Long Island DJ, lighting & event production</p>
           <h1 className="mt-4 font-display text-[clamp(3.6rem,9vw,7.5rem)] leading-[.88] tracking-[-.03em]">
             Your event
@@ -69,6 +57,7 @@ function Hero() {
           </div>
         </div>
       </div>
+      <FilmToggle className="absolute right-5 top-24 z-10 sm:right-8 lg:bottom-24 lg:right-12 lg:top-auto xl:bottom-16" />
     </section>
   );
 }

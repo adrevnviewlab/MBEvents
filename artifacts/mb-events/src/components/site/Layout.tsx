@@ -243,31 +243,25 @@ export function PageHero({
   children?: ReactNode;
 }) {
   const hasPicture = Boolean(film || photo);
-  // An upright clip with a wide photo: the clip fills a phone, and sits in a frame over the photo on a computer.
-  const framed = Boolean(film && photo);
   return (
     <section
-      className={`relative flex items-end overflow-hidden px-5 pt-32 text-[var(--mb-ivory)] sm:px-8 lg:px-12 ${framed ? 'hero-framed ' : ''}${
+      className={`relative flex items-end overflow-hidden px-5 pt-32 text-[var(--mb-ivory)] sm:px-8 lg:px-12 ${
         hasPicture ? 'min-h-[88svh] pb-14 lg:min-h-[80svh] lg:pb-20' : 'pb-10 sm:pt-36'
       }`}
     >
-      {photo && (!film || framed) && (
-        <Photo
-          name={photo}
-          alt={photoAlt}
-          eager={!framed}
-          sizes="(max-aspect-ratio: 1/1) 180vw, 100vw"
-          className={`hero-photo absolute inset-0 h-full w-full object-cover ${framed ? 'hero-photo-wide ' : ''}${photoClass}`}
-        />
-      )}
-      {film && (framed ? (
-        <div className="hero-film">
-          <Film name={film} eager className="film-fade" />
-          <FilmToggle className="film-corner-toggle" />
-        </div>
-      ) : (
+      {film ? (
         <Film name={film} eager className={photoClass} />
-      ))}
+      ) : (
+        photo && (
+          <Photo
+            name={photo}
+            alt={photoAlt}
+            eager
+            sizes="(max-aspect-ratio: 1/1) 180vw, 100vw"
+            className={`hero-photo absolute inset-0 h-full w-full object-cover ${photoClass}`}
+          />
+        )
+      )}
       {hasPicture && <div className="hero-veil absolute inset-0" aria-hidden />}
       <div className="hero-words relative mx-auto w-full max-w-7xl">
         <p className="text-base font-bold">{eyebrow}</p>
@@ -280,7 +274,7 @@ export function PageHero({
           <div className="mt-7 flex flex-wrap gap-2.5 max-sm:[&>*]:flex-1 max-sm:[&>*]:whitespace-nowrap max-sm:[&>*]:px-3 sm:gap-3">{children}</div>
         )}
       </div>
-      {film && !framed && <FilmToggle className="absolute right-5 top-24 z-10 sm:right-8 lg:bottom-20 lg:right-12 lg:top-auto" />}
+      {film && <FilmToggle className="absolute right-5 top-24 z-10 sm:right-8 lg:bottom-20 lg:right-12 lg:top-auto" />}
     </section>
   );
 }

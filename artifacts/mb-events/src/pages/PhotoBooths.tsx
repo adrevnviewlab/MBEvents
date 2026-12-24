@@ -15,7 +15,6 @@ export function PhotoBoothsPage() {
         title="Something to take home"
         accent="besides the cake."
         subtitle="Six booths, an audio guest book, and custom 3D rooms. Prints for the guest book, and photos sent straight to your guests’ phones."
-        film="mbot"
         photo="mirror-booth-group"
         photoAlt="Wedding party striking poses for a mirror booth photo"
       >

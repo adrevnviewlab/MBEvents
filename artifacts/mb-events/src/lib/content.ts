@@ -513,7 +513,7 @@ export const weddingCopy: OccasionCopy = {
   ],
   bullets: ['DJ & MC', 'Ceremony music, live or recorded', 'Uplighting & dancing on the clouds', 'Photo booth & photo montage', 'Online planner for songs & timeline', 'Song requests from your guests'],
   photos: ['lounge-windows', 'cloud-dance', 'mirror-booth-couple'],
-  film: 'angelica',
+  film: 'reel',
   reviewers: ['DeNae H', 'Kimberly', 'Abigail G'],
   faqs: ['How early should I book?', 'Can we choose the music?', 'Do you need a contract and deposit?', 'Do you bring backup equipment?'],
 };

@@ -8,11 +8,12 @@ const FILMS = `${import.meta.env.BASE_URL}media/film/`;
  * Silent looping clips in public/media/film, and the extra sizes each one has:
  * "tall" fills a phone screen, "small" sits inside a card.
  *
- * Every clip is MB Events' own footage. rob-krista and dan-cindy came from the old site.
- * The rest are from the owner's own posts, filmed upright on a phone, so the main file is already tall.
- * No stock video goes in this folder.
+ * reel is the wide mix that opens the home page and the weddings page.
+ * rob-krista and dan-cindy came from the old site. The rest are from the owner's own posts,
+ * filmed upright on a phone, so the main file is already tall.
  */
 const films = {
+  reel: ['tall'],
   angelica: ['small'],
   'angelica-party': ['small'],
   'barn-dance': ['small'],
