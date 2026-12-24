@@ -1,10 +1,10 @@
 import { requireAdminPage } from "@/lib/admin";
-import { OfficeOverview } from "@/components/office/overview";
+import { OfficeHome } from "@/components/office/home";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Overview | MB Admin", robots: { index: false, follow: false } };
+export const metadata = { title: "Home | MB Office", robots: { index: false, follow: false } };
 
 export default async function AdminHome() {
   await requireAdminPage("/admin");
-  return <OfficeOverview />;
+  return <OfficeHome />;
 }

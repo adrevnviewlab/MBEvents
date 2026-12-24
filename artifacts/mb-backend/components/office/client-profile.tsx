@@ -324,7 +324,7 @@ export function ClientProfile({ profile: initial }: { profile: Profile }) {
                       {permissions.showPayments ? (
                         <td><small>{row.balanceCents == null ? "—" : money(row.balanceCents)}</small></td>
                       ) : null}
-                      <td className="of-row-actions"><a className="pl-btn sm ghost" href={row.href}>Control room</a></td>
+                      <td className="of-row-actions"><a className="pl-btn sm ghost" href={row.href}>Open event</a></td>
                     </tr>
                   ))}
                 </tbody>

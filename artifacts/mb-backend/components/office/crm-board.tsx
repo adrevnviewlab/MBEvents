@@ -103,7 +103,7 @@ export function CrmPipeline({
                     </a>
                     <div className="of-lead-actions">
                       {lead.converted_event_id ? (
-                        <a className="pl-btn sm ghost" href={`/admin/planner/${lead.converted_event_id}`}>Control Room</a>
+                        <a className="pl-btn sm ghost" href={`/admin/planner/${lead.converted_event_id}`}>Open event</a>
                       ) : null}
                       {canWrite ? (
                         <label className="of-lead-move">
@@ -127,7 +127,7 @@ export function CrmPipeline({
           );
         })}
       </div>
-      {canWrite ? <p className="of-ecr-fine">Moving a card updates the CRM stage only. It does not confirm a booking or create a customer.</p> : null}
+      {canWrite ? <p className="of-ecr-fine">Moving a card only changes its stage. It does not book the event.</p> : null}
     </div>
   );
 }

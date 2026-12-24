@@ -74,7 +74,7 @@ export default async function LeadProfile({ params }: { params: Promise<{ id: st
             <a className="pl-btn sm ghost" href="/admin/leads?view=pipeline">Pipeline</a>
             {lead.converted_event_id ? (
               <>
-                <a className="pl-btn sm" href={`/admin/planner/${lead.converted_event_id}`}>Control Room</a>
+                <a className="pl-btn sm" href={`/admin/planner/${lead.converted_event_id}`}>Open event</a>
                 <a className="pl-btn sm ghost" href={`/admin/calendar?event=${encodeURIComponent(lead.converted_event_id)}`}>Calendar</a>
                 <a className="pl-btn sm ghost" href={`/admin/planner/${lead.converted_event_id}?room=payments`}>Quote / payments</a>
               </>

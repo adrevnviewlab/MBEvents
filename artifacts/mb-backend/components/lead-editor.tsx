@@ -200,7 +200,7 @@ export function LeadEditor({
               <span role="status" className="of-ecr-fine">{status}</span>
             </div>
           </div>
-          <p className="of-ecr-fine" style={{ marginTop: 10 }}>Stage changes update CRM only. They do not confirm bookings or create payments.</p>
+          <p className="of-ecr-fine" style={{ marginTop: 10 }}>Changing the stage does not book the event or take a payment.</p>
         </section>
       )}
 
@@ -277,12 +277,12 @@ export function LeadEditor({
               Planner created. Booking stays unconfirmed; password shown once.<br />
               Event code: <code>{creds.code}</code><br />
               Password: <code>{creds.password}</code><br />
-              <a className="pl-btn sm" href={`/admin/planner/${creds.id}`}>Open Control Room</a>
+              <a className="pl-btn sm" href={`/admin/planner/${creds.id}`}>Open event</a>
             </div>
           )}
           {!creds && convertedEventId && (
             <>
-              <a className="pl-btn sm" href={`/admin/planner/${convertedEventId}`}>Event Control Room</a>
+              <a className="pl-btn sm" href={`/admin/planner/${convertedEventId}`}>Open event</a>
               <a className="pl-btn sm ghost" href={`/admin/calendar?event=${encodeURIComponent(convertedEventId)}`}>Calendar</a>
               <a className="pl-btn sm ghost" href={`/admin/planner/${convertedEventId}?room=payments`}>Quote & payments</a>
             </>

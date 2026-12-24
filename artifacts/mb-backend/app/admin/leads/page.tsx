@@ -82,8 +82,8 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
       <div className="pl-wrap">
         <header className="of-crm-header">
           <div>
-            <h1>Leads & CRM</h1>
-            <p>Inquiry pipeline from the website. Moving stages never confirms a booking or invents revenue.</p>
+            <h1>Leads</h1>
+            <p>Everyone who asked about a date. Moving a lead to a new stage does not book the event.</p>
           </div>
           <div className="of-crm-header-actions">
             <a className="pl-btn sm ghost" href="/admin/clients">Clients</a>
@@ -213,7 +213,7 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
                             <td className="of-row-actions">
                               <a className="pl-btn sm ghost" href={`/admin/leads/${row.id}`}>Open</a>
                               {row.converted_event_id ? (
-                                <a className="pl-btn sm ghost" href={`/admin/planner/${row.converted_event_id}`}>Control Room</a>
+                                <a className="pl-btn sm ghost" href={`/admin/planner/${row.converted_event_id}`}>Open event</a>
                               ) : null}
                             </td>
                           </tr>

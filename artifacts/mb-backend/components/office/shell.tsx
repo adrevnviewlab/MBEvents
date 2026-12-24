@@ -28,68 +28,54 @@ type NavItem = { href: string; label: string; icon: IconName; permission: string
 type NavGroup = { id: string; label: string; items: NavItem[] };
 
 /**
- * Phase 12 nav: every href is an existing admin route.
- * Guests & seating live under MB Invites / event room=guests. Budgets live on the event payments room.
- * /admin/venues and /admin/vendors redirect into Places tabs.
+ * The menu follows how a booking moves: someone asks, the date is saved, the event is planned, the money comes in.
+ * The seven daily screens are always showing. The rest sit in three groups that open on a click.
+ * /admin/venues and /admin/vendors redirect into the Venues & vendors tabs.
  */
+const NAV_MAIN: NavItem[] = [
+  { href: "/admin", label: "Home", icon: "home", permission: "office.access" },
+  { href: "/admin/calendar", label: "Calendar", icon: "calendar", permission: "events.read" },
+  { href: "/admin/leads", label: "Leads", icon: "users", permission: "leads.read" },
+  { href: "/admin/planner", label: "Events", icon: "event", permission: "events.read" },
+  { href: "/admin/clients", label: "Clients", icon: "user", permission: "customers.read" },
+  { href: "/admin/proposals", label: "Quotes & contracts", icon: "doc", permission: "events.read" },
+  { href: "/admin/payments", label: "Payments", icon: "card", permission: "payments.read" },
+];
+
 const NAV_GROUPS: NavGroup[] = [
   {
-    id: "workspace",
-    label: "Workspace",
+    id: "money",
+    label: "Money",
     items: [
-      { href: "/admin", label: "Overview", icon: "home", permission: "office.access" },
-      { href: "/admin/today", label: "Today", icon: "sun", permission: "office.access" },
-      { href: "/admin/calendar", label: "Calendar", icon: "calendar", permission: "events.read" },
-      { href: "/admin/tasks", label: "Tasks & Checklists", icon: "check", permission: "tasks.read" },
-      { href: "/admin/planner", label: "Events", icon: "event", permission: "events.read" },
+      { href: "/admin/money", label: "Money in & out", icon: "bars", permission: "payments.read" },
+      { href: "/admin/payroll", label: "Staff pay", icon: "users", permission: "assignments.read" },
+      { href: "/admin/report", label: "Reports", icon: "bars", permission: "payments.read" },
     ],
   },
   {
-    id: "sales",
-    label: "Sales & Clients",
-    items: [
-      { href: "/admin/leads", label: "Leads & CRM", icon: "users", permission: "leads.read" },
-      { href: "/admin/clients", label: "Clients", icon: "user", permission: "customers.read" },
-      { href: "/admin/proposals", label: "Quotes & Contracts", icon: "doc", permission: "events.read" },
-    ],
-  },
-  {
-    id: "planning",
-    label: "Event Planning",
-    items: [
-      { href: "/admin/invitations", label: "MB Invites", icon: "mail", permission: "events.read" },
-    ],
-  },
-  {
-    id: "operations",
-    label: "Operations",
+    id: "team",
+    label: "Team & gear",
     items: [
       { href: "/admin/staff", label: "Staff & DJs", icon: "users", permission: "staff.read" },
       { href: "/admin/equipment", label: "Equipment", icon: "box", permission: "equipment.read" },
-      { href: "/admin/places", label: "Venues & Vendors", icon: "pin", permission: "venues.read" },
+      { href: "/admin/places", label: "Venues & vendors", icon: "pin", permission: "venues.read" },
     ],
   },
   {
-    id: "finances",
-    label: "Finances",
+    id: "more",
+    label: "More",
     items: [
-      { href: "/admin/payments", label: "Invoices & Payments", icon: "card", permission: "payments.read" },
-      { href: "/admin/money", label: "Money In & Out", icon: "bars", permission: "payments.read" },
-      { href: "/admin/payroll", label: "Staff Pay", icon: "users", permission: "assignments.read" },
-    ],
-  },
-  {
-    id: "business",
-    label: "Business",
-    items: [
-      { href: "/admin/report", label: "Reports", icon: "bars", permission: "payments.read" },
-      { href: "/admin/reviews", label: "Client Reviews", icon: "check", permission: "events.read" },
-      { href: "/admin/data", label: "Import & Export", icon: "doc", permission: "customers.read" },
+      { href: "/admin/tasks", label: "Tasks", icon: "check", permission: "tasks.read" },
+      { href: "/admin/invitations", label: "Guest invites", icon: "mail", permission: "events.read" },
+      { href: "/admin/reviews", label: "Reviews", icon: "check", permission: "events.read" },
       { href: "/admin/automations", label: "Marketing", icon: "send", permission: "automations.read" },
+      { href: "/admin/data", label: "Import & export", icon: "doc", permission: "customers.read" },
       { href: "/admin/settings", label: "Settings", icon: "sliders", permission: "settings.read" },
     ],
   },
 ];
+
+const NAV_ALL: NavItem[] = [...NAV_MAIN, ...NAV_GROUPS.flatMap((group) => group.items)];
 
 function Icon({ name }: { name: IconName }) {
   const common = {
@@ -134,33 +120,29 @@ function initials(email: string) {
 }
 
 function pageTitle(path: string) {
-  for (const group of NAV_GROUPS) {
-    for (const item of group.items) {
-      if (current(item.href, path)) return item.label;
-    }
+  for (const item of NAV_ALL) {
+    if (current(item.href, path)) return item.label;
   }
   if (path.startsWith("/admin/planner/")) return "Event";
   if (path.startsWith("/admin/leads/")) return "Lead";
   if (path.startsWith("/admin/clients/")) return "Client";
   if (path.startsWith("/admin/venues")) return "Venues";
   if (path.startsWith("/admin/vendors")) return "Vendors";
-  if (path.startsWith("/admin/today")) return "Today";
-  if (path.startsWith("/admin/tasks")) return "Tasks & Checklists";
   return "Office";
 }
 
 type OfficeTheme = "dark" | "light";
-const THEME_KEY = "mb-office-theme";
+const THEME_KEY = "mb-office-look";
 
 function readTheme(): OfficeTheme {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const saved = window.localStorage.getItem(THEME_KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch {
     /* ignore */
   }
-  return "dark";
+  return "light";
 }
 
 export function OfficeShell({ children, publicOrigin = "" }: { children: React.ReactNode; publicOrigin?: string }) {
@@ -171,8 +153,9 @@ export function OfficeShell({ children, publicOrigin = "" }: { children: React.R
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
-  const [theme, setTheme] = useState<OfficeTheme>("dark");
+  const [theme, setTheme] = useState<OfficeTheme>("light");
   const [session, setSession] = useState<{ email: string; role: string; permissions: Record<string, boolean> } | null>(null);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => { setOpen(false); }, [path]);
 
@@ -181,13 +164,19 @@ export function OfficeShell({ children, publicOrigin = "" }: { children: React.R
   }, []);
 
   useEffect(() => {
+    document.documentElement.dataset.officeTheme = theme;
+  }, [theme]);
+
+  // Only a click saves the choice, so the office opens light until someone picks dark.
+  const switchTheme = () => {
+    const next: OfficeTheme = theme === "dark" ? "light" : "dark";
     try {
-      window.localStorage.setItem(THEME_KEY, theme);
+      window.localStorage.setItem(THEME_KEY, next);
     } catch {
       /* ignore */
     }
-    document.documentElement.dataset.officeTheme = theme;
-  }, [theme]);
+    setTheme(next);
+  };
 
   useEffect(() => {
     api<{ ok: boolean; email: string; role: string; permissions: Record<string, boolean> }>("/api/admin/session")
@@ -213,7 +202,7 @@ export function OfficeShell({ children, publicOrigin = "" }: { children: React.R
       className="of-theme-btn"
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       title={theme === "dark" ? "Light" : "Dark"}
-      onClick={() => setTheme((value) => (value === "dark" ? "light" : "dark"))}
+      onClick={switchTheme}
     >
       {theme === "dark" ? (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
@@ -240,10 +229,19 @@ export function OfficeShell({ children, publicOrigin = "" }: { children: React.R
   }
 
   // Filter nav only after the client session load so SSR HTML matches the first paint.
-  const groups = NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => !ready || !session || session.permissions[item.permission] !== false),
-  })).filter((group) => group.items.length > 0);
+  const allowed = (item: NavItem) => !ready || !session || session.permissions[item.permission] !== false;
+  const mainItems = NAV_MAIN.filter(allowed);
+  const groups = NAV_GROUPS.map((group) => ({ ...group, items: group.items.filter(allowed) })).filter((group) => group.items.length > 0);
+
+  const navLink = (item: NavItem) => {
+    const on = current(item.href, path);
+    return (
+      <a key={item.href} className="of-surface" href={item.href} aria-current={on ? "page" : undefined}>
+        <Icon name={item.icon} />
+        <span>{item.label}</span>
+      </a>
+    );
+  };
 
   const canSearchLeads = !ready || !session || session.permissions["leads.read"] !== false;
 
@@ -258,7 +256,7 @@ export function OfficeShell({ children, publicOrigin = "" }: { children: React.R
     <div className={open ? "office of-shell is-nav-open" : "office of-shell"} data-theme={theme}>
       <OfficeMotion />
       <aside className="of-side" id="office-nav">
-        <a className="of-brand" href="/admin">
+        <a className="of-brand" href="/admin" aria-label="MB Events office home">
           <img
             className="of-brand-logo"
             src="/assets/mb-events-logo.png"
@@ -266,36 +264,43 @@ export function OfficeShell({ children, publicOrigin = "" }: { children: React.R
             width={180}
             height={48}
           />
-          <small>Command center</small>
         </a>
         <nav className="of-nav" aria-label="Office">
-          {groups.map((group) => (
-            <div className="of-nav-group" key={group.id}>
-              <p className="of-nav-label">{group.label}</p>
-              {group.items.map((item) => {
-                const on = current(item.href, path);
-                return (
-                  <a key={item.href} className="of-surface" href={item.href} aria-current={on ? "page" : undefined}>
-                    <Icon name={item.icon} />
-                    <span>{item.label}</span>
-                  </a>
-                );
-              })}
-            </div>
-          ))}
+          <div className="of-nav-group">{mainItems.map(navLink)}</div>
+          {groups.map((group) => {
+            const holdsPage = group.items.some((item) => current(item.href, path));
+            const isOpen = openGroups[group.id] ?? holdsPage;
+            return (
+              <div className="of-nav-group of-nav-fold" key={group.id}>
+                <button
+                  type="button"
+                  className="of-nav-toggle"
+                  aria-expanded={isOpen}
+                  aria-controls={`office-nav-${group.id}`}
+                  onClick={() => setOpenGroups((value) => ({ ...value, [group.id]: !isOpen }))}
+                >
+                  <span>{group.label}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+                <div className="of-nav-fold-items" id={`office-nav-${group.id}`} hidden={!isOpen}>
+                  {group.items.map(navLink)}
+                </div>
+              </div>
+            );
+          })}
         </nav>
         <div className="of-side-foot">
-          <div className="of-side-foot-row">
-            <a
-              className="of-side-link"
-              href={publicOrigin || "http://127.0.0.1:5173/"}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Website
-            </a>
-            <AdminSignOut />
-          </div>
+          <a
+            className="of-side-link"
+            href={publicOrigin || "http://127.0.0.1:5173/"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View website
+          </a>
+          <AdminSignOut />
         </div>
       </aside>
       <div className="of-main">

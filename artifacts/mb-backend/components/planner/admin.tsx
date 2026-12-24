@@ -47,7 +47,7 @@ export function AdminPlannerList({ leads }: { leads: Lead[] }) {
       <div className="pl-wrap">
         <header className="of-ecr-list-header">
           <h1>Events & bookings</h1>
-          <p>Create a client portal, then open the Event Control Room for booking, planning, guests, and payments.</p>
+          <p>Add an event here. Each one gets a calendar date and a private planning page for the client.</p>
         </header>
 
         {creds && (
@@ -106,7 +106,7 @@ export function AdminPlannerList({ leads }: { leads: Lead[] }) {
           <div className="pl-card" style={{ overflowX: "auto" }}>
             {events === null ? <Empty>Loading...</Empty> : shown.length ? (
               <>
-              {moneySource === "ledger" && <p className="pl-intro">Due, paid, and balance use the payment ledger only: the sent quote, succeeded payments, refunds, and cancellation credits.</p>}
+              {moneySource === "ledger" && <p className="pl-intro">Due, paid, and balance come from the sent quote and the payments recorded on each event.</p>}
               <table className="pl-admin-table">
                 <thead><tr><th>Client</th><th>Event</th><th>Date</th><th>Venue</th><th>Code</th>{moneySource === "ledger" && <><th>Due</th><th>Paid</th><th>Balance</th></>}<th>Inbox</th><th>Updated</th></tr></thead>
                 <tbody>
@@ -125,7 +125,7 @@ export function AdminPlannerList({ leads }: { leads: Lead[] }) {
                 </tbody>
               </table>
               </>
-            ) : <Empty>No client portals yet.</Empty>}
+            ) : <Empty>No events yet. Add the first one above.</Empty>}
           </div>
         </Section>
       </div>
@@ -604,7 +604,7 @@ export function AdminPlannerEvent({ id }: { id: string }) {
   if (!b) {
     return (
       <div className="pl">
-        <div className="pl-wrap"><p className="of-state" role="status">Loading control room…</p></div>
+        <div className="pl-wrap"><p className="of-state" role="status">Loading the event…</p></div>
       </div>
     );
   }
@@ -638,7 +638,7 @@ export function AdminPlannerEvent({ id }: { id: string }) {
         <header className="of-ecr-header">
           <div className="of-ecr-header-top">
             <div>
-              <p className="of-ecr-kicker">Event control room · <span className="of-mono">{b.code}</span></p>
+              <p className="of-ecr-kicker">Event · <span className="of-mono">{b.code}</span></p>
               <h1>{eventTitle}</h1>
               <p className="of-ecr-meta">
                 <span>{clientName}</span>
@@ -649,7 +649,7 @@ export function AdminPlannerEvent({ id }: { id: string }) {
               </p>
             </div>
             <div className="of-ecr-header-actions">
-              {leadId ? <a className="pl-btn sm ghost" href={`/admin/leads/${leadId}`}>CRM lead</a> : null}
+              {leadId ? <a className="pl-btn sm ghost" href={`/admin/leads/${leadId}`}>Lead</a> : null}
               <a className="pl-btn sm ghost" href={`/admin/calendar?event=${encodeURIComponent(opsId)}`}>Calendar</a>
               <a className="pl-btn sm ghost" href="/admin/clients">Clients</a>
               <a className="pl-btn sm ghost" href={`/admin/planner/${id}/operations`}>Full operations</a>
@@ -725,7 +725,7 @@ export function AdminPlannerEvent({ id }: { id: string }) {
                   <dl className="of-ecr-dl">
                     <div><dt>Event</dt><dd>{when || "TBD"}</dd></div>
                     <div><dt>Hold</dt><dd>{workflow?.holdUntil ? `${workflow.holdExpired ? "Expired" : "Until"} ${workflow.holdUntil.slice(0, 16).replace("T", " ")}` : "None"}</dd></div>
-                    <div><dt>Deposit due</dt><dd>{workflow?.depositDueOn || (workflow?.depositStatus === "due" ? "On ledger" : "—")}</dd></div>
+                    <div><dt>Deposit due</dt><dd>{workflow?.depositDueOn || (workflow?.depositStatus === "due" ? "Due" : "—")}</dd></div>
                   </dl>
                 </section>
                 <section className="of-panel">
@@ -829,7 +829,7 @@ function AdminInvoice({ eventId, admin, setAdmin, reload }: { eventId: string; a
   const items = useListOps(admin.lineItems, (lineItems) => setAdmin({ ...admin, lineItems }));
   const pays = useListOps(admin.payments, (payments) => setAdmin({ ...admin, payments }));
   return (
-    <Section eyebrow="Invoice" title="Ledger, budget & planner document" intro="Office, customer, and reports use the payment ledger above. Event costs and profit appear only from recorded rows — never invented. The planner document below is a draft schedule only — it cannot mark money paid. Use Offline payment or Stripe TEST MODE on the ledger, or run a dry-run reconcile before migrating historical rows. Live Stripe is not enabled.">
+    <Section eyebrow="Invoice" title="Payments, budget & invoice" intro="Office, customer, and reports use the payment ledger above. Event costs and profit appear only from recorded rows — never invented. The planner document below is a draft schedule only — it cannot mark money paid. Use Offline payment or Stripe TEST MODE on the ledger, or run a dry-run reconcile before migrating historical rows. Live Stripe is not enabled.">
       <EventFinance eventId={eventId} onChange={reload} />
       <div className="pl-form">
         <Field label="Package name"><Text value={admin.packageName} onChange={(v) => setAdmin({ ...admin, packageName: v })} /></Field>
@@ -854,8 +854,8 @@ function AdminInvoice({ eventId, admin, setAdmin, reload }: { eventId: string; a
       </div>
       <button className="pl-btn ghost" onClick={() => items.add({ id: newId(), description: "", qty: 1, price: 0 })}>Add line item</button>
 
-      <h3 className="pl-h3">Planner draft schedule (not the ledger)</h3>
-      <p className="pl-intro">Status stays due here. Paid money is recorded only on the ledger with Stripe evidence or an authorized offline entry.</p>
+      <h3 className="pl-h3">Payment plan shown to the client</h3>
+      <p className="pl-intro">This is the plan the client sees. Record money that actually came in under Payments above.</p>
       <div className="pl-table">
         {!!admin.payments.length && (
           <div className="pl-tr pl-thead" style={{ gridTemplateColumns: "1.4fr 110px 150px 110px 1fr 36px" }}>
@@ -868,7 +868,7 @@ function AdminInvoice({ eventId, admin, setAdmin, reload }: { eventId: string; a
             <input type="number" min={0} step="0.01" value={p.amount} aria-label="Amount" onChange={(e) => pays.update(p.id, { amount: Number(e.target.value) || 0 })} />
             <input type="date" value={p.due} aria-label="Due date" onChange={(e) => pays.update(p.id, { due: e.target.value })} />
             <select value="due" disabled aria-label="Status">
-              <option value="due">Due (ledger records paid)</option>
+              <option value="due">Due</option>
             </select>
             <input value={p.method} placeholder="Draft note / reference" onChange={(e) => pays.update(p.id, { method: e.target.value, ref: e.target.value, status: "due", paidAt: "" })} />
             <RowTools onRemove={() => confirm("Remove this draft row?") && pays.remove(p.id)} />

@@ -406,15 +406,15 @@ export async function buildBusinessReport(db: ReportDb, filters: ReportFilters =
   const missingInvoice = invoiceEvents.filter((money) => money.invoiceCents == null);
   const invoice = missingInvoice.length || !invoiceEvents.length
     ? notRecorded(invoiceEvents.length
-        ? "Invoice totals are not stored for every event with collected payments. A sent quote supplies the total. Planner JSON line items are used only when that event has no payment rows and no sent quote."
-        : "No invoice totals are stored.")
+        ? "Some paid events have no sent quote yet, so there is no full invoice total. Send a quote on each event to see it."
+        : "No quotes have been sent yet, so there is no invoice total.")
     : { recorded: true as const, cents: invoiceEvents.reduce((sum, money) => sum + (money.invoiceCents ?? 0), 0) };
 
   const outstanding = invoice.recorded && adjustments.recorded
     ? { recorded: true as const, cents: invoice.cents - (relationalCollectedCents + plannerJsonCollectedCents) + adjustments.cents }
     : notRecorded(!adjustments.recorded
-        ? "Outstanding balance needs payment adjustments from the same source, and that table is not available."
-        : invoice.recorded ? "Outstanding balance is not recorded." : invoice.reason);
+        ? "The balance owed cannot be worked out yet because refunds and credits are not set up."
+        : invoice.recorded ? "The balance owed shows once payments are recorded." : invoice.reason);
 
   const bookingEventRows = await rows<{ event_id: string }>(db, "SELECT event_id FROM bookings");
   const bookingsWithRevenue = bookingEventRows.filter((row) => (byEvent.get(text(row.event_id))?.netCents ?? 0) > 0);
@@ -455,7 +455,7 @@ export async function buildBusinessReport(db: ReportDb, filters: ReportFilters =
             : Math.round((totalProfitCents / totalRevenue) * 10_000),
         };
       })()
-    : { recorded: false, label: "cost not recorded", reason: "No rows in event_costs." };
+    : { recorded: false, label: "cost not recorded", reason: "No event costs have been added yet." };
 
   const staffCount = num((await one<{ n: number }>(db, "SELECT COUNT(*)::int AS n FROM assignments"))?.n);
   const staffUtilization = staffCount
@@ -622,19 +622,19 @@ export async function buildBusinessReport(db: ReportDb, filters: ReportFilters =
 
 function moneyNote(relationalEvents: number, plannerJsonEvents: number, collectedStatus: "succeeded" | "paid" | null, revenueIsNet: boolean) {
   if (!relationalEvents && !plannerJsonEvents) {
-    return "The payments table is empty, and no planner JSON payments are stored. Figures are zero where a count is real, or not recorded where the source has no rows.";
+    return "No payments are recorded yet. These totals fill in as payments come in.";
   }
   const statusNote = collectedStatus === "succeeded"
-    ? "Relational revenue uses status succeeded."
+    ? "Only payments that went through are counted."
     : collectedStatus === "paid"
-      ? "This database has no succeeded status. Relational revenue uses status paid."
-      : "No collected payment status was found.";
-  const netNote = revenueIsNet ? "Adjustments were subtracted." : "Adjustments were not subtracted.";
+      ? "Only payments marked paid are counted."
+      : "No collected payments were found.";
+  const netNote = revenueIsNet ? "Refunds and credits are taken off." : "Refunds and credits are not taken off.";
   if (relationalEvents && plannerJsonEvents) {
-    return `${relationalEvents} events use relational payments. ${plannerJsonEvents} events have no payment rows and were read from planner JSON. The two sources were not added for the same event. ${statusNote} ${netNote}`;
+    return `${relationalEvents} events use their recorded payments. ${plannerJsonEvents} events have no payment records yet, so the amounts typed on their planning page are used. No event is counted twice. ${statusNote} ${netNote}`;
   }
-  if (relationalEvents) return `Revenue is from relational payments only. Planner JSON payments were not added. ${statusNote} ${netNote}`;
-  return "The payments table has no rows for these events. Figures are paid amounts stored on planner JSON (admin_data.payments), not line items. They were not added to the relational payments table. Planner JSON has no payment adjustments.";
+  if (relationalEvents) return `These totals come from the payments recorded on each event. ${statusNote} ${netNote}`;
+  return "No payment records exist for these events yet. These totals use the amounts typed on each event’s planning page.";
 }
 
 async function referralReport(db: ReportDb, byEvent: Map<string, EventMoney>): Promise<BusinessReport["referrals"]> {

@@ -37,7 +37,7 @@ function usd(cents: number) {
 }
 
 function cell(cents: number | null | undefined) {
-  return cents == null ? "not recorded" : usd(cents);
+  return cents == null ? "—" : usd(cents);
 }
 
 export function OfficePayments() {
@@ -76,7 +76,7 @@ export function OfficePayments() {
 
   const exportCsv = () => {
     if (!events?.length) return;
-    const header = ["Client", "Event date", "Type", "Invoice", "Due", "Paid", "Balance", "Deposit", "Status", "Actual costs", "Profit", "Control room"];
+    const header = ["Client", "Event date", "Type", "Invoice", "Due", "Paid", "Balance", "Deposit", "Status", "Actual costs", "Profit", "Event page"];
     const lines = events.map((event) => [
       event.clientNames,
       event.eventDate || "",
@@ -108,11 +108,10 @@ export function OfficePayments() {
     <div className="pl">
       <div className="pl-wrap">
         <header className="pl-hero">
-          <div className="pl-k">Ledger</div>
-          <h1>Payments & invoices</h1>
+          
+          <h1>Payments</h1>
           <p className="pl-intro">
-            Company figures come from the business report. Per-event balances come from the authoritative payment ledger.
-            Estimated, contracted, invoiced, and collected amounts stay distinct — nothing is invented.
+            What clients have paid, what is still owed, and the balance on every event.
           </p>
         </header>
         {reportError && <p className="pl-warn">{reportError}</p>}
@@ -120,16 +119,16 @@ export function OfficePayments() {
           <div className="pl-card of-table-wrap">
             <table className="pl-admin-table">
               <tbody>
-                <tr><th>Revenue (collected net)</th><td className="of-mono">{usd(report.revenueCents)}</td></tr>
+                <tr><th>Money collected</th><td className="of-mono">{usd(report.revenueCents)}</td></tr>
                 <tr><th>Deposits collected</th><td className="of-mono">{usd(report.depositsCents)}</td></tr>
-                <tr><th>Invoice total</th><td className="of-mono">{report.invoice.recorded ? usd(report.invoice.cents) : report.invoice.label}</td></tr>
-                <tr><th>Outstanding</th><td className="of-mono">{report.outstanding.recorded ? usd(report.outstanding.cents) : report.outstanding.label}</td></tr>
+                <tr><th>Total invoiced</th><td className="of-mono">{report.invoice.recorded ? usd(report.invoice.cents) : "Nothing yet"}</td></tr>
+                <tr><th>Still owed</th><td className="of-mono">{report.outstanding.recorded ? usd(report.outstanding.cents) : "Nothing yet"}</td></tr>
                 {report.profitability?.recorded ? (
                   <tr>
                     <th>Profit (events with costs)</th>
                     <td className="of-mono">
                       {report.profitability.totalProfitCents == null
-                        ? `incomplete · ${report.profitability.missingCostEvents} revenue event(s) missing costs`
+                        ? `Add costs to ${report.profitability.missingCostEvents} more paid event(s) to see profit`
                         : usd(report.profitability.totalProfitCents)}
                     </td>
                   </tr>
@@ -144,20 +143,20 @@ export function OfficePayments() {
           </div>
         )}
 
-        <h2 style={{ marginTop: 22 }}>Event balances</h2>
+        <h2 style={{ marginTop: 22 }}>Balance on each event</h2>
         <div className="of-toolbar">
           <input className="of-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by client or event" aria-label="Search finance" />
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Payment status">
-            <option value="">All statuses</option>
+            <option value="">Every status</option>
             <option value="deposit_due">Deposit due</option>
             <option value="deposit_paid">Deposit paid</option>
-            <option value="due">Schedule due</option>
-            <option value="outstanding">Outstanding balance</option>
+            <option value="due">Payment due</option>
+            <option value="outstanding">Balance owed</option>
             <option value="paid">Paid in full</option>
           </select>
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From date" />
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="To date" />
-          <button type="button" className="pl-btn ghost" onClick={exportCsv} disabled={!events?.length}>Export CSV</button>
+          <button type="button" className="pl-btn ghost" onClick={exportCsv} disabled={!events?.length}>Download spreadsheet</button>
           <button type="button" className="pl-btn ghost" onClick={printTable}>Print</button>
         </div>
         {listError && <p className="pl-warn">{listError}</p>}
@@ -181,7 +180,7 @@ export function OfficePayments() {
                 {events.map((event) => (
                   <tr key={event.id}>
                     <td><a href={event.href}>{event.clientNames || "Unnamed"}</a></td>
-                    <td>{event.eventDate || "TBD"}</td>
+                    <td>{event.eventDate || "No date"}</td>
                     <td className="of-mono">{cell(event.invoiceCents)}</td>
                     <td className="of-mono">{cell(event.dueCents)}</td>
                     <td className="of-mono">{cell(event.paidCents)}</td>

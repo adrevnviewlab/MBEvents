@@ -45,7 +45,7 @@ export function OfficeClients() {
           <div>
             <p className="of-ecr-kicker">Directory</p>
             <h1>Clients</h1>
-            <p>Search customers from the shared customers table. Open a profile for events, balances, notes, and planner access.</p>
+            <p>Everyone you have booked or quoted. Open a client to see their events, balance, and notes.</p>
           </div>
           <div className="of-crm-header-actions">
             <a className="pl-btn sm ghost" href="/admin/leads">Leads</a>
@@ -68,7 +68,7 @@ export function OfficeClients() {
         {customers && !customers.length ? (
           <div className="of-empty">
             <h2>No clients yet</h2>
-            <p>Customers appear when an inquiry is saved or an event is booked. Leads stay in CRM until then.</p>
+            <p>A client shows up here once an event is booked. Until then they are a lead.</p>
             <p><a className="pl-btn" href="/admin/leads">Open leads</a></p>
           </div>
         ) : null}
@@ -115,7 +115,7 @@ export function OfficeClients() {
                     <td className="of-row-actions">
                       <a className="pl-btn ghost" href={`/admin/clients/${customer.id}`}>Profile</a>
                       {customer.latestPlannerId ? (
-                        <a className="pl-btn ghost" href={`/admin/planner/${customer.latestPlannerId}`}>Control room</a>
+                        <a className="pl-btn ghost" href={`/admin/planner/${customer.latestPlannerId}`}>Open event</a>
                       ) : null}
                     </td>
                   </tr>

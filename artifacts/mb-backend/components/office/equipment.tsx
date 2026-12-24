@@ -138,7 +138,7 @@ export function OfficeEquipment() {
         {data && !data.assets.length ? (
           <div className="of-empty">
             <h2>No equipment yet</h2>
-            <p>Add categories and assets here, then reserve them from an event control room. Stock is never invented.</p>
+            <p>List your gear here, then save it for an event from that event’s page.</p>
           </div>
         ) : null}
         {data && data.assets.length ? (

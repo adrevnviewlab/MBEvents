@@ -159,7 +159,7 @@ export function AuditLogPanel({ canRead }: { canRead: boolean }) {
         <button type="button" className="pl-btn ghost" onClick={load}>Refresh</button>
       </div>
       {entries === null ? <p className="pl-empty">Loading…</p> : null}
-      {entries && !entries.length ? <p className="pl-empty">No audit rows yet.</p> : null}
+      {entries && !entries.length ? <p className="pl-empty">No changes logged yet.</p> : null}
       {entries && entries.length ? (
         <div className="of-table-wrap">
           <table className="pl-admin-table">

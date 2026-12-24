@@ -348,7 +348,7 @@ export function CrewDesk({ initialPersonId = "" }: { initialPersonId?: string })
                     </small>
                   </span>
                 </div>
-              )) : <p className="pl-empty">Assign this person to an event to open briefing and timeline from the control room.</p>}
+              )) : <p className="pl-empty">Put this person on an event to see its briefing and timeline here.</p>}
             </div>
 
             <h3 className="pl-h3">Availability calendar</h3>

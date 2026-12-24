@@ -198,7 +198,7 @@ export function EventOperations({ eventId, slice = "all", embedded = false }: { 
         </Section>}
 
         {show("equipment") && <Section eyebrow="Gear" title="Equipment">
-          <p className="pl-intro"><a href="/admin/equipment">Company directory</a> · reserve for this event below. Check out, return, packing, and damage notes stay here so inventory conflict rules stay on the reservation engine.</p>
+          <p className="pl-intro"><a href="/admin/equipment">Company directory</a> · reserve for this event below. Check out, return, packing, and damage notes are kept here.</p>
           <form className="pl-add" onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.currentTarget); send({ action: "reserve", equipmentId: form.get("equipmentId"), quantity: Number(form.get("quantity")) }); }}>
             <select name="equipmentId" defaultValue="">{data.assets.length ? data.assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} · qty {asset.quantity}</option>) : <option value="">No assets yet — add them in Equipment</option>}</select>
             <input name="quantity" type="number" min={1} defaultValue={1} />
@@ -277,7 +277,7 @@ export function EventOperations({ eventId, slice = "all", embedded = false }: { 
     <div className="pl">
       <div className="pl-wrap">
         <div className="pl-top">
-          <a href={`/admin/planner/${eventId}`}>← Control room</a>
+          <a href={`/admin/planner/${eventId}`}>← Back to event</a>
           <span>Full operations</span>
           <span className={`pl-tag ${data.readiness === "ready" ? "ok" : ""}`}>{readinessLabel[data.readiness]}</span>
         </div>

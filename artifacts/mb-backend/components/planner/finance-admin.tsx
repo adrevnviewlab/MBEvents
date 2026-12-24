@@ -248,7 +248,7 @@ export function EventFinance({ eventId, onChange }: { eventId: string; onChange:
       ${budget?.rows.length ? `<table><thead><tr><th>Cost</th><th>Category</th><th>Estimated</th><th>Actual</th></tr></thead><tbody>
       ${budget.rows.map((row) => `<tr><td>${row.label}</td><td>${row.category}</td><td class="mono">${row.estimatedCents == null ? "—" : money(row.estimatedCents / 100)}</td><td class="mono">${money(row.amountCents / 100)}</td></tr>`).join("")}
       </tbody></table>` : ""}
-      <p style="margin-top:24px;color:#666">Authoritative payment ledger. Live Stripe is not enabled.</p>
+      <p style="margin-top:24px;color:#666">Payment record from the MB Events office.</p>
       </body></html>`);
     win.document.close();
     win.focus();
@@ -256,7 +256,7 @@ export function EventFinance({ eventId, onChange }: { eventId: string; onChange:
   };
   return (
     <div className="pl-card">
-      <div className="pl-k">Ledger · {ledger.invoiceStatus}</div>
+      <div className="pl-k">Payments · {ledger.invoiceStatus}</div>
       <p className="pl-intro">{finance.moneyDetail}</p>
       <div className="pl-rowtools" style={{ marginBottom: 8 }}>
         <button type="button" className="pl-btn ghost sm" onClick={printSummary}>Print summary</button>
@@ -333,7 +333,7 @@ export function EventFinance({ eventId, onChange }: { eventId: string; onChange:
             } catch (error) {
               alert((error as Error).message);
             }
-          }}>Dry-run planner → ledger reconcile</button>
+          }}>Check typed amounts against payment records</button>
         </div>
       )}
       {finance.canPay && ledger.payments.some((payment) => payment.status === "paid") && (
@@ -351,7 +351,7 @@ export function EventFinance({ eventId, onChange }: { eventId: string; onChange:
       {budget ? (
         <>
           <h3 className="pl-h3">Event budget</h3>
-          <p className="pl-intro">Estimated, contracted, invoiced, and collected stay separate. Profit uses verified actual costs only — never invented.</p>
+          <p className="pl-intro">Estimated, contracted, invoiced, and collected are kept apart. Profit counts only the real costs you entered.</p>
           <div className="pl-row"><span>Collected</span><strong>{money(budget.layers.collectedCents / 100)}</strong></div>
           <div className="pl-row"><span>Actual costs</span><strong>{budget.costs.recorded ? money((budget.costs.actualCents ?? 0) / 100) : "not recorded"}</strong></div>
           <div className="pl-row"><span>Estimated costs</span><strong>{budget.costs.estimatedCents == null ? "not recorded (every line needs an estimate)" : money(budget.costs.estimatedCents / 100)}</strong></div>

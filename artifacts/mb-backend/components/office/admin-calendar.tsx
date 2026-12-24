@@ -120,15 +120,36 @@ function statusKey(event: CalendarEvent) {
 
 function statusLabel(event: CalendarEvent) {
   const key = statusKey(event);
-  if (key === "active_hold") return "Active hold";
-  if (key === "expired_hold") return "Expired hold";
+  if (key === "active_hold") return "On hold";
+  if (key === "expired_hold") return "Hold ran out";
+  if (key === "tentative") return "Not confirmed yet";
+  if (key === "completed") return "Done";
   return event.bookingStatus.replace(/^\w/, (c) => c.toUpperCase());
 }
 
+/** "17:30" reads as "5:30 PM"; short form "5:30p" fits a calendar chip. */
+function clock(value: string, short = false) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(value || "");
+  if (!match) return value || "";
+  const hour = Number(match[1]);
+  const face = `${hour % 12 || 12}${match[2] === "00" && short ? "" : `:${match[2]}`}`;
+  return short ? `${face}${hour < 12 ? "a" : "p"}` : `${face} ${hour < 12 ? "AM" : "PM"}`;
+}
+
 function timeLabel(event: CalendarEvent) {
-  if (!event.startTime && !event.endTime) return "Time TBD";
-  if (event.startTime && event.endTime) return `${event.startTime}–${event.endTime}`;
-  return event.startTime || event.endTime;
+  if (!event.startTime && !event.endTime) return "Time not set";
+  if (event.startTime && event.endTime) return `${clock(event.startTime)} to ${clock(event.endTime)}`;
+  return clock(event.startTime || event.endTime);
+}
+
+function dayParts(iso: string | null) {
+  if (!iso) return { month: "No", day: "date", weekday: "" };
+  const date = new Date(`${iso}T12:00:00Z`);
+  return {
+    month: date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
+    day: String(date.getUTCDate()),
+    weekday: date.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }),
+  };
 }
 
 function matchesFilters(event: CalendarEvent, filters: Filters) {
@@ -178,7 +199,7 @@ function EventChip({
       }}
       title={`${event.name || event.customerName} · ${statusLabel(event)}`}
     >
-      <span className="of-cal-chip-time">{event.startTime || "—"}</span>
+      <span className="of-cal-chip-time">{clock(event.startTime, true) || "·"}</span>
       <span className="of-cal-chip-name">{event.name || event.customerName || "Event"}</span>
     </button>
   );
@@ -372,6 +393,8 @@ export function AdminCalendar() {
       : [cursor];
 
   const mobileAgenda = view === "month" || view === "week";
+  const filtersOn = Boolean(filters.q || filters.status || filters.eventType || filters.staff || filters.venue);
+  const comingUp = (upcoming ?? []).filter((event) => event.bookingStatus === "tentative" || event.bookingStatus === "confirmed").slice(0, 7);
 
   return (
     <div className="of-cal-app">
@@ -379,89 +402,92 @@ export function AdminCalendar() {
         <div className="of-cal-header-top">
           <div>
             <h1>Calendar</h1>
-            <p>Bookings and active holds reserve a business date. Inquiries never block availability.</p>
+            <p>Booked events and dates on hold. A lead never blocks a date.</p>
           </div>
           <div className="of-cal-actions">
-            <a className="pl-btn sm ghost" href="/admin/leads">New inquiry</a>
-            <a className="pl-btn sm" href="/admin/planner">Events</a>
+            <a className="of-btn" href="/admin/leads">See leads</a>
+            <a className="of-btn is-primary" href="/admin/planner">New event</a>
           </div>
         </div>
-        <OfficeCalendarLink />
-
         <div className="of-cal-toolbar">
           <div className="of-cal-nav">
-            <button type="button" className="pl-btn sm ghost" onClick={() => stepCursor(-1)} aria-label="Previous">Prev</button>
-            <button type="button" className="pl-btn sm ghost" onClick={() => setCursor(todayIso())}>Today</button>
-            <button type="button" className="pl-btn sm ghost" onClick={() => stepCursor(1)} aria-label="Next">Next</button>
+            <button type="button" className="of-cal-arrow" onClick={() => stepCursor(-1)} aria-label="Previous">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+            </button>
+            <button type="button" className="of-cal-arrow" onClick={() => stepCursor(1)} aria-label="Next">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
             <strong className="of-cal-range">{span.label}</strong>
+            <button type="button" className="of-btn is-small" onClick={() => { setCursor(todayIso()); setSelectedDay(null); }}>Today</button>
           </div>
-          <div className="of-cal-views" role="tablist" aria-label="Calendar view">
-            {(["month", "week", "day", "agenda"] as const).map((item) => (
+          <div className="of-cal-views of-switch" role="tablist" aria-label="Calendar view">
+            {([["month", "Month"], ["week", "Week"], ["day", "Day"], ["agenda", "List"]] as const).map(([item, label]) => (
               <button
                 key={item}
                 type="button"
                 role="tab"
                 aria-selected={view === item}
-                className={view === item ? "pl-btn sm" : "pl-btn sm ghost"}
+                className={view === item ? "is-on" : ""}
                 onClick={() => setView(item)}
               >
-                {item[0].toUpperCase() + item.slice(1)}
+                {label}
               </button>
             ))}
           </div>
         </div>
-
-        <div className="of-cal-filters">
-          <input
-            className="of-search"
-            type="search"
-            placeholder="Search events, clients, venues…"
-            value={filters.q}
-            onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
-          />
-          <select value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))} aria-label="Booking status">
-            <option value="">All statuses</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="tentative">Tentative</option>
-            <option value="active_hold">Active hold</option>
-            <option value="expired_hold">Expired hold</option>
-            <option value="canceled">Canceled</option>
-            <option value="completed">Completed</option>
-          </select>
-          <select value={filters.eventType} onChange={(e) => setFilters((f) => ({ ...f, eventType: e.target.value }))} aria-label="Event type">
-            <option value="">All types</option>
-            {filterOptions.types.map((type) => <option key={type} value={type}>{type}</option>)}
-          </select>
-          <select value={filters.staff} onChange={(e) => setFilters((f) => ({ ...f, staff: e.target.value }))} aria-label="Coordinator">
-            <option value="">All coordinators</option>
-            {filterOptions.staff.map((name) => <option key={name} value={name}>{name}</option>)}
-          </select>
-          <select value={filters.venue} onChange={(e) => setFilters((f) => ({ ...f, venue: e.target.value }))} aria-label="Venue">
-            <option value="">All venues</option>
-            {filterOptions.venues.map((name) => <option key={name} value={name}>{name}</option>)}
-          </select>
-          <button type="button" className="pl-btn sm ghost" onClick={() => setFilters(EMPTY_FILTERS)}>Reset</button>
-        </div>
-
-        <div className="of-cal-legend" aria-label="Status legend">
-          <span><i className="of-cal-swatch of-cal-pill-confirmed" /> Confirmed</span>
-          <span><i className="of-cal-swatch of-cal-pill-active_hold" /> Active hold</span>
-          <span><i className="of-cal-swatch of-cal-pill-tentative" /> Tentative</span>
-          <span><i className="of-cal-swatch of-cal-pill-expired_hold" /> Expired hold</span>
-          <span><i className="of-cal-swatch of-cal-pill-canceled" /> Canceled</span>
-          <span><i className="of-cal-swatch of-cal-pill-completed" /> Completed</span>
+        <div className="of-cal-subbar">
+          <div className="of-cal-legend" aria-label="What the colors mean">
+            <span><i className="of-cal-swatch of-cal-pill-confirmed" /> Confirmed</span>
+            <span><i className="of-cal-swatch of-cal-pill-active_hold" /> On hold</span>
+            <span><i className="of-cal-swatch of-cal-pill-tentative" /> Not confirmed yet</span>
+            <span><i className="of-cal-swatch of-cal-pill-completed" /> Done</span>
+            <span><i className="of-cal-swatch of-cal-pill-canceled" /> Canceled</span>
+          </div>
+          <details className="of-cal-filter-fold" open={filtersOn || undefined}>
+            <summary>Search and filter{filtersOn ? " (on)" : ""}</summary>
+            <div className="of-cal-filters">
+              <input
+                className="of-search"
+                type="search"
+                placeholder="Search events, clients, venues…"
+                value={filters.q}
+                onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
+              />
+              <select value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))} aria-label="Booking status">
+                <option value="">Every status</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="tentative">Not confirmed yet</option>
+                <option value="active_hold">On hold</option>
+                <option value="expired_hold">Hold ran out</option>
+                <option value="canceled">Canceled</option>
+                <option value="completed">Done</option>
+              </select>
+              <select value={filters.eventType} onChange={(e) => setFilters((f) => ({ ...f, eventType: e.target.value }))} aria-label="Event type">
+                <option value="">Every type</option>
+                {filterOptions.types.map((type) => <option key={type} value={type}>{type}</option>)}
+              </select>
+              <select value={filters.staff} onChange={(e) => setFilters((f) => ({ ...f, staff: e.target.value }))} aria-label="Coordinator">
+                <option value="">Every coordinator</option>
+                {filterOptions.staff.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <select value={filters.venue} onChange={(e) => setFilters((f) => ({ ...f, venue: e.target.value }))} aria-label="Venue">
+                <option value="">Every venue</option>
+                {filterOptions.venues.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <button type="button" className="of-btn is-small" onClick={() => setFilters(EMPTY_FILTERS)}>Clear</button>
+            </div>
+          </details>
         </div>
       </header>
-
       {error ? <p className="of-state of-state-error" role="alert">{error}</p> : null}
       {loading && !events ? <p className="of-state" role="status">Loading calendar…</p> : null}
 
-      <div className={`of-cal-layout${selectedId || selectedDay ? " has-panel" : ""}`}>
+      <div className="of-cal-layout has-panel">
         <div className="of-cal-main">
           {view === "agenda" ? (
             <section className="of-panel of-cal-agenda">
               <div className="of-panel-head">
-                <h2>Upcoming agenda</h2>
+                <h2>Coming up</h2>
               </div>
               {agendaItems.length ? agendaItems.map((event) => (
                 <button type="button" className="of-cal-agenda-row" key={event.id} onClick={() => openEvent(event)}>
@@ -483,7 +509,7 @@ export function AdminCalendar() {
                 <h2>{fmtDate(cursor)}</h2>
                 {availability ? (
                   <span className={`of-status ${availability.reserved ? "of-status-warn" : availability.status === "open" ? "of-status-ok" : "of-status-info"}`}>
-                    {availability.reserved ? "Date reserved" : availability.status === "open" ? "Date open" : "Unavailable"}
+                    {availability.reserved ? "This date is taken" : availability.status === "open" ? "This date is open" : "Not available"}
                   </span>
                 ) : null}
               </div>
@@ -594,11 +620,11 @@ export function AdminCalendar() {
                 {availability ? (
                   <>
                     <p className={`of-status ${availability.reserved ? "of-status-warn" : availability.status === "open" ? "of-status-ok" : "of-status-info"}`}>
-                      Server: {availability.reserved ? "Reserved" : availability.status}
+                      {availability.reserved ? "This date is taken" : availability.status === "open" ? "This date is open" : "Not available"}
                     </p>
                     <p className="of-cal-avail-msg">{availability.message}</p>
                   </>
-                ) : <p className="pl-empty">Checking availability…</p>}
+                ) : <p className="pl-empty">Checking the date…</p>}
                 <div className="of-cal-day-list">
                   {onDay(selectedDay).length ? onDay(selectedDay).map((event) => (
                     <button type="button" key={event.id} className={`of-cal-day-item${selectedId === event.id ? " is-on" : ""}`} onClick={() => openEvent(event)}>
@@ -636,7 +662,7 @@ export function AdminCalendar() {
                     {detail.workflow ? <p className="of-cal-next"><strong>Next:</strong> {detail.workflow.nextAction}</p> : null}
 
                     <div className="of-cal-detail-actions">
-                      {detail.plannerId ? <a className="pl-btn sm" href={`/admin/planner/${detail.plannerId}`}>Open Control Room</a> : null}
+                      {detail.plannerId ? <a className="pl-btn sm" href={`/admin/planner/${detail.plannerId}`}>Open event</a> : null}
                       {detail.plannerId ? <a className="pl-btn sm ghost" href={`/admin/planner/${detail.plannerId}?room=payments`}>View quote</a> : null}
                       {detail.plannerId ? <a className="pl-btn sm ghost" href={`/admin/planner/${detail.plannerId}?room=payments`}>View payments</a> : null}
                       <a className="pl-btn sm ghost" href="/admin/clients">Clients</a>
@@ -672,8 +698,8 @@ export function AdminCalendar() {
                           Save schedule
                         </button>
                         <div className="of-cal-edit-row" style={{ marginTop: 10 }}>
-                          <button type="button" className="pl-btn sm" disabled={detailBusy} onClick={() => patchBooking({ action: "confirm" })}>Owner confirm</button>
-                          <button type="button" className="pl-btn sm ghost" disabled={detailBusy} onClick={() => patchBooking({ action: "complete" })}>Complete</button>
+                          <button type="button" className="pl-btn sm" disabled={detailBusy} onClick={() => patchBooking({ action: "confirm" })}>Confirm booking</button>
+                          <button type="button" className="pl-btn sm ghost" disabled={detailBusy} onClick={() => patchBooking({ action: "complete" })}>Mark done</button>
                           <button
                             type="button"
                             className="pl-btn sm danger"
@@ -683,7 +709,7 @@ export function AdminCalendar() {
                             Cancel booking
                           </button>
                         </div>
-                        <p className="of-cal-fine">Confirm is owner-only on the server. Deposit payment never confirms.</p>
+                        <p className="of-cal-fine">Only the owner can confirm a booking. A paid deposit does not confirm it by itself.</p>
                       </div>
                     ) : null}
                   </>
@@ -691,19 +717,40 @@ export function AdminCalendar() {
               </section>
             ) : null}
           </aside>
-        ) : null}
+        ) : (
+          <aside className="of-cal-panel" aria-label="Coming up">
+            <section className="of-panel of-cal-soon">
+              <div className="of-panel-head">
+                <h2>Coming up</h2>
+              </div>
+              {comingUp.length ? comingUp.map((event) => {
+                const when = dayParts(event.eventDate);
+                return (
+                  <button type="button" className={`of-cal-soon-row of-cal-soon-${statusKey(event)}`} key={event.id} onClick={() => openEvent(event)}>
+                    <span className="of-next-date"><small>{when.month}</small><strong>{when.day}</strong></span>
+                    <span className="of-todo-text">
+                      <strong>{event.name || event.customerName || "Event"}</strong>
+                      <small>{[when.weekday, timeLabel(event), event.venueName || event.location].filter(Boolean).join(" · ")}</small>
+                    </span>
+                  </button>
+                );
+              }) : <p className="pl-empty">{upcoming ? "No events booked yet." : "Loading…"}</p>}
+            </section>
+            <OfficeCalendarLink />
+          </aside>
+        )}
       </div>
 
       {pendingMove ? (
         <div className="of-cal-modal" role="dialog" aria-modal="true" aria-labelledby="of-cal-move-title">
           <div className="of-cal-modal-card">
-            <h2 id="of-cal-move-title">Confirm reschedule</h2>
+            <h2 id="of-cal-move-title">Move this event?</h2>
             <p>
               Move <strong>{pendingMove.event.name || pendingMove.event.customerName}</strong> from{" "}
               <strong>{fmtDate(pendingMove.event.eventDate || "")}</strong> to <strong>{fmtDate(pendingMove.toDate)}</strong>?
             </p>
             <p className="of-cal-fine">
-              Times stay {timeLabel(pendingMove.event)}. The server rechecks date availability and conflicts before saving.
+              The time stays {timeLabel(pendingMove.event)}. The date is checked for clashes again before it saves.
             </p>
             {moveError ? <p className="of-state of-state-error" role="alert">{moveError}</p> : null}
             <div className="of-cal-edit-row">

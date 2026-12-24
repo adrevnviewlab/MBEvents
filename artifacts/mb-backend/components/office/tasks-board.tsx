@@ -227,7 +227,7 @@ export function TasksBoard() {
                 {label}
               </button>
             ))}
-            <a className="pl-btn sm ghost" href="/admin/today">Today</a>
+            <a className="pl-btn sm ghost" href="/admin">Home</a>
           </div>
         </header>
 
