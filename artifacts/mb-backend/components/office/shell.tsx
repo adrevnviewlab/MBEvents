@@ -145,7 +145,7 @@ function readTheme(): OfficeTheme {
   return "light";
 }
 
-export function OfficeShell({ children, publicOrigin = "" }: { children: React.ReactNode; publicOrigin?: string }) {
+export function OfficeShell({ children, publicOrigin = "", previewOpen = false }: { children: React.ReactNode; publicOrigin?: string; previewOpen?: boolean }) {
   const path = usePathname() || "/admin";
   const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -343,6 +343,7 @@ export function OfficeShell({ children, publicOrigin = "" }: { children: React.R
             </div>
           </div>
         </header>
+        {previewOpen ? <p className="of-preview-note" role="note">Preview: sign-in is off, so anyone with this link can open the office. Set an owner password to lock it.</p> : null}
         <div className="of-content">{children}</div>
       </div>
       <button type="button" className="of-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />

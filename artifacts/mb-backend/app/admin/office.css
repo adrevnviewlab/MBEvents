@@ -4618,3 +4618,6 @@ html:has(.office[data-theme="light"]) body {
   color: var(--of-ink);
   font-weight: 700;
 }
+
+/* Shown while the office runs with sign-in off. */
+.of-preview-note { margin: 0; padding: 8px 20px; font-size: 13px; line-height: 1.4; color: #5c4300; background: #fff4d1; border-bottom: 1px solid #ecd58a; }

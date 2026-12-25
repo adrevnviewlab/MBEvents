@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { audit } from "@/lib/audit";
 import { assertCan, can, isRole, officeRoles, type Role } from "@/lib/authz";
-import { devAuthOpen, readConfig } from "@/lib/config";
+import { officeOpen, readConfig } from "@/lib/config";
 import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { hashPassword, sha256, verifyPassword } from "@/lib/planner";
@@ -54,19 +54,19 @@ function localActor(): Actor {
 
 export async function getActor(): Promise<Actor | null> {
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
-  if (!token || !/^[A-Za-z0-9]{40,80}$/.test(token) || !env.DB) return devAuthOpen() ? localActor() : null;
+  if (!token || !/^[A-Za-z0-9]{40,80}$/.test(token) || !env.DB) return officeOpen() ? localActor() : null;
   const row = await env.DB.prepare(
     `SELECT s.email, s.credential, s.mfa_verified, s.user_id, u.mfa_enabled, u.disabled_at, u.role
      FROM admin_sessions s
      LEFT JOIN users u ON u.email = s.email
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   ).bind(await sha256(token), new Date().toISOString()).first<SessionRow>().catch(() => null);
-  if (!row || row.disabled_at) return devAuthOpen() ? localActor() : null;
-  if (row.mfa_enabled && !row.mfa_verified) return devAuthOpen() ? localActor() : null;
+  if (!row || row.disabled_at) return officeOpen() ? localActor() : null;
+  if (row.mfa_enabled && !row.mfa_verified) return officeOpen() ? localActor() : null;
   const current = await credentialTag(row.email);
-  if (!current || current !== row.credential) return devAuthOpen() ? localActor() : null;
+  if (!current || current !== row.credential) return officeOpen() ? localActor() : null;
   if (isOwner(row.email)) return { email: row.email, userId: row.user_id, role: "admin" };
-  if (!row.role || !isRole(row.role)) return devAuthOpen() ? localActor() : null;
+  if (!row.role || !isRole(row.role)) return officeOpen() ? localActor() : null;
   return { email: row.email, userId: row.user_id, role: row.role };
 }
 
@@ -140,7 +140,7 @@ export async function checkAdminLogin(rawEmail: string, password: string) {
   if (!db) throw new PlannerError("The database is not configured.", 503);
   const email = resolveLoginEmail(rawEmail);
   const invalid = new PlannerError("That email and password don't match.", 401);
-  if (devAuthOpen()) return email || localActor().email;
+  if (officeOpen()) return email || localActor().email;
   if (!email || !password) throw invalid;
 
   const lock = await db.prepare("SELECT failures, locked_until FROM admin_login_failures WHERE email = ?").bind(email).first<{ failures: number; locked_until: string | null }>();

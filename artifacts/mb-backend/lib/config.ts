@@ -40,6 +40,19 @@ export function devAuthOpen(nodeEnv = process.env.NODE_ENV) {
   return nodeEnv === "development";
 }
 
+// Preview switch. While it is on, the live office opens with no sign-in until an owner password is set.
+// Setting MB_ADMIN_PASSWORD (8 or more characters) on the host brings the sign-in back with no code change.
+// It opens the office only. Client planner and guest sign-ins keep their own checks. Tests keep the real checks.
+const OFFICE_PREVIEW_OPEN = true;
+
+export function officePreviewOpen(nodeEnv = process.env.NODE_ENV, ownerPassword = process.env.MB_ADMIN_PASSWORD) {
+  return OFFICE_PREVIEW_OPEN && nodeEnv === "production" && (ownerPassword ?? "").trim().length < 8;
+}
+
+export function officeOpen(nodeEnv = process.env.NODE_ENV, ownerPassword = process.env.MB_ADMIN_PASSWORD) {
+  return devAuthOpen(nodeEnv) || officePreviewOpen(nodeEnv, ownerPassword);
+}
+
 export function assertDatabaseUrl(url: string | undefined, nodeEnv = process.env.NODE_ENV) {
   if (!url) {
     if (nodeEnv === "production") throw new AppError("DATABASE_URL is required.", 500);

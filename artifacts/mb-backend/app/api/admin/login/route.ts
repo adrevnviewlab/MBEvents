@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, checkAdminLogin, createAdminSession, endAdminSession, ensureOwnerUser, homeForEmail, startMfaChallenge } from "@/lib/admin";
-import { devAuthOpen } from "@/lib/config";
+import { officeOpen } from "@/lib/config";
 import { sessionCookie } from "@/lib/planner";
 import { limits, pruneExpired } from "@/lib/rate-limit";
 import { assertWriteOrigin, fail, readJson } from "@/lib/planner-server";
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     const body = (await readJson(request)) as { email?: unknown; password?: unknown };
     const email = await checkAdminLogin(String(body.email ?? "").slice(0, 200), String(body.password ?? "").slice(0, 200));
     await ensureOwnerUser(email);
-    const challenge = devAuthOpen() ? null : await startMfaChallenge(email);
+    const challenge = officeOpen() ? null : await startMfaChallenge(email);
     await pruneExpired().catch(() => {});
     if (challenge) return Response.json({ mfaRequired: true, challenge });
     const { token, maxAge } = await createAdminSession(email);
